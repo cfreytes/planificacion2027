@@ -59,7 +59,7 @@ header p{margin:6px 0 0;font-size:15px;max-width:62ch}
 </style>
 <div class="wrap">
   <div class="top" id="filters"></div>
-  <p class="note" id="src">Datos: puntajes acordados el 11/12/2026 (incluidos en la página).</p>
+  <p class="note" id="src">Datos: puntajes acordados el 11/12/2026 (copia incluida en la página).</p>
   <div class="main">
     <div>
       <svg id="chart" role="img" aria-label="Matriz de cuatro cuadrantes de viabilidad e impacto"></svg>
@@ -101,6 +101,7 @@ td.num{font-variant-numeric:tabular-nums;font-weight:600}
 .add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin:14px 0}
 @media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);padding:0 14px;font-weight:600;font-size:14px;color:inherit;text-decoration:none}
 label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--or);color:var(--or);padding:0 14px;font-weight:600;font-size:14px}
 label.btn:focus-within{outline:3px solid var(--or)}
 button.pri{background:var(--or);border-color:var(--or);color:#fff}
@@ -120,12 +121,14 @@ footer .wrap{padding:18px 16px}
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Acción</th><th>Eje</th><th>Viab.</th><th>Impacto</th><th>Cuadrante</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="tools">
     <button id="copy">Copiar puntajes (CSV)</button>
+    <button id="drv" class="pri">Actualizar desde Drive</button>
+    <a class="btn" id="gsl" href="https://docs.google.com/spreadsheets/d/17xAM8oizJy3x1DOqVwcczBMszFpD_4fb5ykPdQLu7MY/edit" target="_blank" rel="noopener">Abrir el Sheet</a>
     <label class="btn" for="xl">Cargar Excel</label><input type="file" id="xl" accept=".xlsx,.xls" hidden>
     <button id="reset">Volver a los datos de origen</button>
   </div>
   <p class="note" id="xlmsg" role="status"></p>
   <textarea id="csvbox" readonly aria-label="Puntajes en CSV"></textarea>
-  <p class="note">La fuente de datos es el Excel <b>matriz_acciones_2027.xlsx</b>: ahí se borran, unifican y agregan acciones. Si la página está en GitHub junto al Excel, lo lee sola al abrir; si no, usen "Cargar Excel". Lo que muevan acá con los controles queda solo en este navegador.</p>
+  <p class="note">La fuente de datos es el Google Sheet <b>matriz_acciones_2027</b> en Drive: ahí se borran, unifican y agregan acciones. La página lo lee cada vez que se abre; después de editarlo, tocá "Actualizar desde Drive". "Cargar Excel" sirve para probar con un archivo suelto. Lo que muevan acá con los controles queda solo en este navegador.</p>
 </div>
 <footer><div class="wrap">Criterio de cuadrantes: el corte está en 3 (punto medio de la escala 1–5). Cada eje es el promedio ponderado de sus criterios; los pesos se cambian en el panel de edición. Ejes según el borrador del Plan Estratégico ICC 2027.</div></footer>
 
@@ -316,7 +319,9 @@ const PAL=['#1F5FBF','#EC6907','#1E8C7E','#8E44AD','#C8384E','#5B8E2D','#B58100'
 const sc=v=>{const n=Math.round(parseFloat(String(v).replace(',','.')));return isNaN(n)?3:Math.min(5,Math.max(1,n))};
 const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
 function parseBook(wb){
- const sh=n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:''}):null};
+ return parseSheets(n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:''}):null});
+}
+function parseSheets(sh){
  const A=sh('acciones');if(!A)throw new Error('No encontré la hoja "Acciones".');
  const hi=A.findIndex(r=>r.some(c=>nz(c)==='accion'));if(hi<0)throw new Error('No encontré la columna "Acción".');
  const hd=A[hi].map(nz),ix={};
@@ -357,12 +362,33 @@ document.getElementById('xl').addEventListener('change',async ev=>{
   try{localStorage.setItem('icc27-excel',JSON.stringify({ds,label:f.name+' (cargado el '+when+')'}))}catch(e){}
  }catch(e){msg('No pude leer el Excel: '+e.message)}
 });
+const SHEET_ID='17xAM8oizJy3x1DOqVwcczBMszFpD_4fb5ykPdQLu7MY';
+const GS='https://docs.google.com/spreadsheets/d/'+SHEET_ID;
+const hhmm=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+async function fromDrive(){
+ /* 1) libro completo en .xlsx */
+ try{const r=await fetch(GS+'/export?format=xlsx&t='+Date.now(),{cache:'no-store'});
+  if(r.ok){const buf=await r.arrayBuffer();if(new Uint8Array(buf.slice(0,2))[0]===0x50)return parseBook(XLSX.read(buf,{type:'array'}))}}catch(e){}
+ /* 2) hoja por hoja en CSV */
+ const get=async n=>{const r=await fetch(GS+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(n)+'&t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('sin acceso');const t=await r.text();if(/^\s*</.test(t))throw new Error('sin acceso');
+  const wb=XLSX.read(t,{type:'string',raw:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})};
+ const [A,E,P]=await Promise.all(['Acciones','Ejes','Pesos'].map(n=>get(n).catch(()=>null)));
+ if(!A)throw new Error('sin acceso');
+ return parseSheets(n=>({acciones:A,ejes:E,pesos:P})[n]||null);
+}
+async function loadDrive(manual){
+ if(typeof XLSX==='undefined'){msg('No se pudo cargar el lector de planillas (revisá la conexión a internet).');return false}
+ msg('Leyendo el Sheet de Drive…');
+ try{const ds=await fromDrive();applyData(ds,'Google Sheet en Drive, leído a las '+hhmm());msg('');
+  try{localStorage.setItem('icc27-excel',JSON.stringify({ds,label:'Google Sheet en Drive (última lectura guardada)'}))}catch(e){}
+  return true}
+ catch(e){msg('No pude leer el Sheet de Drive. Revisá que esté compartido como "Cualquier persona con el enlace · Lector". Se muestran los últimos datos guardados.');return false}
+}
+document.getElementById('drv').addEventListener('click',()=>loadDrive(true));
 (async()=>{
- if(typeof XLSX!=='undefined'&&location.protocol.startsWith('http')){
-  try{const r=await fetch('matriz_acciones_2027.xlsx',{cache:'no-store'});
-   if(r.ok){applyData(parseBook(XLSX.read(await r.arrayBuffer(),{type:'array'})),'matriz_acciones_2027.xlsx (misma carpeta)');return}}catch(e){}
- }
  try{const x=JSON.parse(localStorage.getItem('icc27-excel'));if(x&&x.ds)applyData(x.ds,x.label)}catch(e){}
+ await loadDrive(false);
 })();
 }
 </script>
