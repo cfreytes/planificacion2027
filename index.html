@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz impacto–viabilidad 2027</title>
+<meta name="claude:search" content="Matriz de priorización de cuatro cuadrantes que ubica las acciones de un plan estratégico según viabilidad e impacto. Cada acción se puntúa de 1 a 5 en criterios de viabilidad e impacto, con pesos ajustables, y el punto se mueve solo en el gráfico. También se pueden agregar acciones nuevas, filtrar por eje, cargar los datos desde un Excel y copiar los puntajes como CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:light;--bg:#ffffff;--ink:#1D1D1B;--mut:#5E5E5B;--ln:#D9D7D3;--soft:#F4F2EF;--or:#EC6907;--dk:#1D1D1B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);background:var(--bg);padding:0 14px;font-weight:600;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--ln)}
+header .wrap{padding-top:22px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;color:var(--or)}
+header p{margin:6px 0 0;font-size:15px;max-width:62ch}
+.crit{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
+.crit div{background:var(--soft);padding:8px 12px;border-radius:8px;color:var(--mut)}
+.crit div b{color:var(--ink)}
+.crit b{display:block;font-size:14px}
+</style>
+<header><div class="wrap">
+  <div>
+    <h1>Matriz impacto–viabilidad · Plan 2027</h1>
+    <p>Iniciativa Clusters Córdoba. Puntuá cada acción de 1 a 5 en cada criterio y se ubica sola en su cuadrante.</p>
+  </div>
+  <div class="crit">
+    <div><b>Viabilidad (eje X)</b>Presupuesto · Macroeconomía · Plazos · Interés y participación</div>
+    <div><b>Impacto (eje Y)</b>En sectores · En clusters · Para Córdoba Acelera</div>
+  </div>
+</div></header>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--ln);background:var(--bg)}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.4}
+.note{font-size:13px;color:var(--mut);margin:4px 0 0}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding:10px 0 24px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+#chart{width:100%;display:block;touch-action:manipulation}
+#chart text{font-family:Montserrat,sans-serif}
+.dot{cursor:pointer}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:600px){.qs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.3}
+.q b{font-size:24px;display:block;line-height:1.1}
+</style>
+<div class="wrap">
+  <div class="top" id="filters"></div>
+  <p class="note" id="src">Datos: puntajes acordados el 11/12/2026 (incluidos en la página).</p>
+  <div class="main">
+    <div>
+      <svg id="chart" role="img" aria-label="Matriz de cuatro cuadrantes de viabilidad e impacto"></svg>
+      <div class="qs" id="qs"></div>
+    </div>
+    <aside id="ed"></aside>
+  </div>
+</div>
+
+<style>
+#ed{background:var(--soft);border-radius:12px;padding:18px;align-self:start;position:sticky;top:12px}
+@media(max-width:860px){#ed{position:static}}
+#ed h2{font-size:18px;line-height:1.25;margin:4px 0 10px}
+.tag{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:3px 8px;display:inline-block}
+.grp{margin-top:14px}
+.grp h3{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between}
+.grp h3 span{color:var(--or)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 120px 22px;gap:8px;align-items:center;font-size:13px;min-height:36px}
+.sl input{width:100%;accent-color:var(--or);height:32px}
+.sl output{font-weight:700;text-align:right}
+.res{margin-top:14px;padding:12px;border-radius:8px;background:var(--bg);font-size:14px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#ed input[type=text],#ed select,.add input,.add select{min-height:44px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+details{margin-top:14px;font-size:13px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px;align-items:center;margin:4px 0}
+.w input{min-height:36px;border:1.5px solid var(--ln);border-radius:6px;background:var(--bg);padding:0 6px;font-size:16px;width:100%}
+</style>
+
+<style>
+.list h2{font-size:22px;margin:8px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:700;border-bottom:1.5px solid var(--ink);padding:6px 8px}
+td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}
+tr.r{cursor:pointer}
+tr.r:hover td,tr.on td{background:var(--soft)}
+td.n{font-weight:700;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;font-weight:600}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin:14px 0}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--or);color:var(--or);padding:0 14px;font-weight:600;font-size:14px}
+label.btn:focus-within{outline:3px solid var(--or)}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}
+#csvbox{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;display:none;margin-top:8px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);padding:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+footer{background:#fff;color:var(--mut);font-size:13px;margin-top:28px;border-top:1px solid var(--ln)}
+footer .wrap{padding:18px 16px}
+</style>
+<div class="wrap list">
+  <h2>Todas las acciones</h2>
+  <p class="note">Ordenadas por cuadrante y puntaje. Tocá una fila para editarla.</p>
+  <form class="add" id="addf">
+    <input type="text" id="addn" placeholder="Nueva acción (ej.: idea que surja durante el año)" aria-label="Nombre de la nueva acción">
+    <select id="adde" aria-label="Eje de la nueva acción"></select>
+    <button class="pri" type="submit">Agregar</button>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Acción</th><th>Eje</th><th>Viab.</th><th>Impacto</th><th>Cuadrante</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tools">
+    <button id="copy">Copiar puntajes (CSV)</button>
+    <label class="btn" for="xl">Cargar Excel</label><input type="file" id="xl" accept=".xlsx,.xls" hidden>
+    <button id="reset">Volver a los datos de origen</button>
+  </div>
+  <p class="note" id="xlmsg" role="status"></p>
+  <textarea id="csvbox" readonly aria-label="Puntajes en CSV"></textarea>
+  <p class="note">La fuente de datos es el Excel <b>matriz_acciones_2027.xlsx</b>: ahí se borran, unifican y agregan acciones. Si la página está en GitHub junto al Excel, lo lee sola al abrir; si no, usen "Cargar Excel". Lo que muevan acá con los controles queda solo en este navegador.</p>
+</div>
+<footer><div class="wrap">Criterio de cuadrantes: el corte está en 3 (punto medio de la escala 1–5). Cada eje es el promedio ponderado de sus criterios; los pesos se cambian en el panel de edición. Ejes según el borrador del Plan Estratégico ICC 2027.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+let EJ={
+ I:{n:'Posicionamiento internacional',c:'#1F5FBF'},
+ II:{n:'Innovación',c:'#EC6907'},
+ III:{n:'Negocio',c:'#1E8C7E'},
+ IV:{n:'Talento y empleo',c:'#8E44AD'},
+ V:{n:'Articulación',c:'#C8384E'},
+ VI:{n:'Triple impacto',c:'#5B8E2D'},
+ VII:{n:'Inteligencia',c:'#B58100'},
+ G:{n:'Gestión del plan',c:'#6B6B6B'}
+};
+const CV=[['p','Presupuesto'],['m','Macroeconomía y fluctuaciones externas'],['t','Plazos'],['i','Interés y participación']];
+const CI=[['s','En sectores'],['c','En clusters'],['a','Para Córdoba Acelera']];
+const RAW=[
+['1','I','Agenda con CaCEC, ProCórdoba y agencias del exterior',[5,2,5,3],[4,3,4]],
+['2','I','Relevamiento de actores internacionales por cluster',[5,5,5,3],[2,3,4]],
+['3','I','Boletín mensual de oportunidades (ferias, misiones y financiamiento)',[5,3,5,2],[3,4,2]],
+['5','II','Convocatoria de 3 a 4 proyectos cofinanciados',[1,4,2,4],[4,5,5]],
+['6','II','Acompañamiento en la formulación de proyectos',[5,5,2,4],[4,5,3]],
+['8','II','Peer Learning Sessions bimestrales',[5,5,5,3],[1,3,5]],
+['9','III','Rondas de negocio sectoriales',[3,5,4,5],[5,2,5]],
+['11','III','Pitch and Link con inversores',[4,2,4,4],[4,4,3]],
+['12','III','Propuesta de servicios propia de cada cluster',[2,4,2,3],[2,5,5]],
+['13','IV','Seguimiento del programa de prácticas profesionales',[5,5,4,2],[1,3,1]],
+['14','IV','Estudio de brecha entre perfiles demandados y oferta universitaria',[4,5,3,3],[5,3,4]],
+['15','IV','Proyectos de upskilling y reskilling',[2,4,2,3],[5,4,4]],
+['16','IV','Investigación con la UNC sobre empleo en sectores clusterizados',[5,5,2,2],[4,3,5]],
+['17','VII','Mesas con el Ejecutivo y agenda normativa sectorial',[5,4,3,5],[4,2,3]],
+['18','IV','Encuentros de los clusters con inversores y universidades',[5,4,3,3],[3,4,4]],
+['19','VI','Relevamiento de qué hacen otras agencias en sostenibilidad',[5,5,5,2],[3,3,2]],
+['20','VI','Criterio de sostenibilidad en los proyectos cofinanciados',[1,3,2,2],[3,4,3]],
+['21','VII','Informes sectoriales con benchmarking global',[5,5,3,3],[3,4,5]],
+['G1','G','Hojas de ruta 2027 de cada cluster (SPRI)',[5,5,1,2],[3,5,4]],
+['G2','G','Reunión mensual con cluster managers',[5,5,4,4],[1,3,4]],
+['G3','G','Plataforma de evaluación de clusters',[4,5,3,5],[1,3,5]],
+['G4','G','Capacitación de cluster managers',[3,5,3,2],[1,5,3]]
+];
+let BASE=RAW.map(([id,e,n,v,im])=>({id,e,n,v:{p:v[0],m:v[1],t:v[2],i:v[3]},im:{s:im[0],c:im[1],a:im[2]}}));
+let W0={p:1,m:1,t:1,i:1,s:1,c:1,a:1};
+let KEY='icc27-matriz-v4';
+let S;
+const fresh=()=>({acts:JSON.parse(JSON.stringify(BASE)),w:{...W0},sel:BASE[0]?.id,off:[],nid:1});
+const loadState=()=>{S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.acts)S={...S,...s}}catch(e){}};
+loadState();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=(o,ks)=>{let t=0,w=0;for(const[k]of ks){t+=S.w[k]*o[k];w+=S.w[k]}return w?t/w:3};
+const V=a=>avg(a.v,CV),I=a=>avg(a.im,CI);
+const Q=[
+ {k:'pri',n:'Prioridades',d:'Alto impacto, alta viabilidad',c:'#EC6907'},
+ {k:'apu',n:'Apuestas estratégicas',d:'Alto impacto, baja viabilidad: buscar socios o fondos',c:'#1F5FBF'},
+ {k:'com',n:'Complementarias',d:'Bajo impacto, alta viabilidad',c:'#6B6B6B'},
+ {k:'rev',n:'Revisar o postergar',d:'Bajo impacto, baja viabilidad',c:'#C8384E'}
+];
+const quad=a=>{const v=V(a)>=3,i=I(a)>=3;return i?(v?Q[0]:Q[1]):(v?Q[2]:Q[3])};
+const f1=x=>x.toFixed(1).replace('.',',');
+const svg=document.getElementById('chart');
+
+function filters(){
+ document.getElementById('filters').innerHTML=Object.entries(EJ).map(([k,e])=>`<button class="chip" data-f="${k}" aria-pressed="${!S.off.includes(k)}"><i style="background:${e.c}"></i>${e.n}</button>`).join('');
+ document.getElementById('adde').innerHTML=Object.entries(EJ).map(([k,e])=>`<option value="${k}">${e.n}</option>`).join('');
+}
+
+function draw(){
+ const W=svg.clientWidth||600,H=Math.max(380,Math.min(640,W*.82));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const m={l:46,r:12,t:12,b:46},pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const x=v=>m.l+(v-1)/4*pw,y=v=>m.t+(5-v)/4*ph;
+ const mx=x(3),my=y(3),R=W<500?11:13;
+ const ink=getComputedStyle(document.body).color;
+ let g=`<rect x="${mx}" y="${m.t}" width="${m.l+pw-mx}" height="${my-m.t}" fill="#EC6907" opacity=".12"/>
+ <rect x="${m.l}" y="${m.t}" width="${mx-m.l}" height="${my-m.t}" fill="#1F5FBF" opacity=".08"/>
+ <rect x="${mx}" y="${my}" width="${m.l+pw-mx}" height="${m.t+ph-my}" fill="#888" opacity=".08"/>
+ <rect x="${m.l}" y="${my}" width="${mx-m.l}" height="${m.t+ph-my}" fill="#C8384E" opacity=".07"/>`;
+ for(let i=1;i<=5;i++){g+=`<text x="${x(i)}" y="${m.t+ph+18}" text-anchor="middle" font-size="12" fill="${ink}" opacity=".6">${i}</text><text x="${m.l-10}" y="${y(i)+4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${i}</text>`}
+ g+=`<line x1="${mx}" y1="${m.t}" x2="${mx}" y2="${m.t+ph}" stroke="${ink}" stroke-width="1.5"/><line x1="${m.l}" y1="${my}" x2="${m.l+pw}" y2="${my}" stroke="${ink}" stroke-width="1.5"/>
+ <rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="${ink}" stroke-opacity=".25"/>
+ <text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">Viabilidad →</text>
+ <text transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">Impacto →</text>`;
+ const fs=W<500?11:13;
+ const lab=(q,tx,ty,anc)=>`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="800" fill="${q.c}">${q.n}</text>`;
+ g+=lab(Q[0],m.l+pw-8,m.t+18,'end')+lab(Q[1],m.l+8,m.t+18,'start')+lab(Q[2],m.l+pw-8,m.t+ph-8,'end')+lab(Q[3],m.l+8,m.t+ph-8,'start');
+ const placed=[];let dots='',sel='';
+ for(const a of S.acts){
+  if(S.off.includes(a.e))continue;
+  const bx=x(V(a)),by=y(I(a));let px=bx,py=by;
+  for(let k=0;k<60;k++){
+   const ang=k*2.4,rr=k?R*.9*Math.sqrt(k):0;px=bx+Math.cos(ang)*rr;py=by+Math.sin(ang)*rr;
+   const okSide=(V(a)>=3?px>=mx:px<mx)&&(I(a)>=3?py<=my:py>my);if(okSide&&!placed.some(p=>Math.hypot(p[0]-px,p[1]-py)<2*R+1))break;
+  }
+  px=Math.max(m.l+R,Math.min(m.l+pw-R,px));py=Math.max(m.t+R,Math.min(m.t+ph-R,py));
+  placed.push([px,py]);
+  const on=a.id===S.sel,c=EJ[a.e].c;
+  const d=`<g class="dot" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.id+' '+a.n)}"><title>${esc(a.id+'. '+a.n)} · Viab. ${f1(V(a))} · Impacto ${f1(I(a))}</title>
+  ${on?`<circle cx="${px}" cy="${py}" r="${R+5}" fill="none" stroke="${c}" stroke-width="3"/>`:''}
+  <circle cx="${px}" cy="${py}" r="${R}" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>
+  <text x="${px}" y="${py+4}" text-anchor="middle" font-size="${a.id.length>2?9:11}" font-weight="700" fill="#fff">${esc(a.id)}</text></g>`;
+  on?sel=d:dots+=d;
+ }
+ svg.innerHTML=g+dots+sel;
+}
+
+function qs(){
+ const vis=S.acts.filter(a=>!S.off.includes(a.e));
+ document.getElementById('qs').innerHTML=Q.map(q=>`<div class="q" style="border-left:4px solid ${q.c}"><b style="color:${q.c}">${vis.filter(a=>quad(a)===q).length}</b>${q.n}<br><span style="color:var(--mut)">${q.d}</span></div>`).join('');
+}
+
+function editor(){
+ const a=S.acts.find(x=>x.id===S.sel)||S.acts[0];if(!a){document.getElementById('ed').innerHTML='';return}
+ S.sel=a.id;const e=EJ[a.e],q=quad(a);
+ const sl=(grp,k,n)=>`<label class="sl"><span>${n}</span><input type="range" min="1" max="5" step="1" value="${a[grp][k]}" data-g="${grp}" data-k="${k}"><output>${a[grp][k]}</output></label>`;
+ const wt=(k,n)=>`<label class="w"><span>${n}</span><input type="number" min="0" max="5" step="0.5" value="${S.w[k]}" data-w="${k}"></label>`;
+ document.getElementById('ed').innerHTML=`
+ <span class="tag" style="background:${e.c}">${a.id} · ${e.n}</span>
+ <h2>${esc(a.n)}</h2>
+ ${a.custom?`<input type="text" id="rn" value="${esc(a.n)}" aria-label="Nombre de la acción">`:''}
+ <div class="grp"><h3>Viabilidad <span id="vv">${f1(V(a))}</span></h3>${CV.map(([k,n])=>sl('v',k,n)).join('')}</div>
+ <div class="grp"><h3>Impacto <span id="iv">${f1(I(a))}</span></h3>${CI.map(([k,n])=>sl('im',k,n)).join('')}</div>
+ <div class="res" id="qr" style="border-left:4px solid ${q.c}">Cuadrante: <span style="color:${q.c}">${q.n}</span></div>
+ <p class="note">5 = muy favorable. En presupuesto y macroeconomía, 5 significa que la acción depende poco de fondos o del contexto.</p>
+ ${a.custom?`<div class="row"><button id="del">Eliminar esta acción</button></div>`:''}
+ <details><summary>Pesos de los criterios (para todas las acciones)</summary>
+ ${CV.map(([k,n])=>wt(k,n)).join('')}${CI.map(([k,n])=>wt(k,n)).join('')}
+ <button id="w0" style="margin-top:6px">Restablecer pesos de origen</button></details>`;
+}
+
+function table(){
+ const ord=Q.map(q=>q.k);
+ const rows=[...S.acts].filter(a=>!S.off.includes(a.e)).sort((a,b)=>ord.indexOf(quad(a).k)-ord.indexOf(quad(b).k)||(I(b)+V(b))-(I(a)+V(a)));
+ document.getElementById('tb').innerHTML=rows.map(a=>{const q=quad(a);return`<tr class="r${a.id===S.sel?' on':''}" data-id="${esc(a.id)}"><td class="n" style="color:${EJ[a.e].c}">${esc(a.id)}</td><td>${esc(a.n)}</td><td>${EJ[a.e].n}</td><td class="num">${f1(V(a))}</td><td class="num">${f1(I(a))}</td><td style="color:${q.c};font-weight:700">${q.n}</td></tr>`}).join('');
+}
+
+const all=()=>{draw();qs();editor();table();save()};
+const light=()=>{draw();qs();table();save();
+ const a=S.acts.find(x=>x.id===S.sel);if(!a)return;const q=quad(a);
+ document.getElementById('vv').textContent=f1(V(a));document.getElementById('iv').textContent=f1(I(a));
+ const r=document.getElementById('qr');r.style.borderLeftColor=q.c;r.innerHTML=`Cuadrante: <span style="color:${q.c}">${q.n}</span>`};
+const pick=id=>{S.sel=id;all()};
+
+svg.addEventListener('click',ev=>{const d=ev.target.closest('.dot');if(d)pick(d.dataset.id)});
+svg.addEventListener('keydown',ev=>{const d=ev.target.closest('.dot');if(d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(d.dataset.id)}});
+document.getElementById('tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){pick(r.dataset.id);if(innerWidth<=860)document.getElementById('ed').scrollIntoView({behavior:'smooth'})}});
+document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;S.off=S.off.includes(k)?S.off.filter(x=>x!==k):[...S.off,k];b.setAttribute('aria-pressed',!S.off.includes(k));draw();qs();table();save()});
+const ed=document.getElementById('ed');
+ed.addEventListener('input',ev=>{
+ const t=ev.target,a=S.acts.find(x=>x.id===S.sel);
+ if(t.dataset.g){a[t.dataset.g][t.dataset.k]=+t.value;t.nextElementSibling.textContent=t.value;light()}
+ else if(t.dataset.w){const v=parseFloat(t.value);S.w[t.dataset.w]=isNaN(v)||v<0?0:v;light()}
+ else if(t.id==='rn'){a.n=t.value;ed.querySelector('h2').textContent=t.value;draw();table();save()}
+});
+ed.addEventListener('click',ev=>{
+ if(ev.target.id==='del'){S.acts=S.acts.filter(x=>x.id!==S.sel);S.sel=S.acts[0]?.id;all()}
+ if(ev.target.id==='w0'){S.w={...W0};all()}
+});
+document.getElementById('addf').addEventListener('submit',ev=>{
+ ev.preventDefault();const n=document.getElementById('addn').value.trim();if(!n)return;
+ const id='N'+(S.nid++);S.acts.push({id,e:document.getElementById('adde').value,n,v:{p:3,m:3,t:3,i:3},im:{s:3,c:3,a:3},custom:true});
+ S.off=S.off.filter(x=>x!==document.getElementById('adde').value);filters();
+ document.getElementById('addn').value='';pick(id);
+});
+const csv=()=>{const h=['id','eje','accion',...CV.map(c=>c[1]),'viabilidad',...CI.map(c=>'impacto '+c[1].toLowerCase()),'impacto','cuadrante'];
+ const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ return [h.map(q).join(','),...S.acts.map(a=>[a.id,EJ[a.e].n,a.n,...CV.map(([k])=>a.v[k]),V(a).toFixed(2),...CI.map(([k])=>a.im[k]),I(a).toFixed(2),quad(a).n].map(q).join(','))].join('\n')};
+document.getElementById('copy').addEventListener('click',async ev=>{
+ const t=csv(),b=ev.target,box=document.getElementById('csvbox');
+ try{await navigator.clipboard.writeText(t);b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar puntajes (CSV)',1800)}
+ catch(e){box.style.display='block';box.value=t;box.select();b.textContent='Seleccioná y copiá el texto de abajo'}
+});
+let armed=false;
+document.getElementById('reset').addEventListener('click',ev=>{
+ if(!armed){armed=true;ev.target.textContent='¿Seguro? Tocá de nuevo para borrar los cambios';setTimeout(()=>{armed=false;ev.target.textContent='Volver a los datos de origen'},4000);return}
+ armed=false;ev.target.textContent='Volver a los datos de origen';S=fresh();filters();all();
+});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+filters();all();
+
+/* ---- Excel como fuente de datos ---- */
+const nz=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const COLS={id:'id',e:'eje',n:'accion',inc:'incluir',p:'presupuesto',m:'macroeconomia y fluctuaciones externas',t:'plazos',i:'interes y participacion',s:'impacto en sectores',c:'impacto en clusters',a:'impacto para cordoba acelera'};
+const PAL=['#1F5FBF','#EC6907','#1E8C7E','#8E44AD','#C8384E','#5B8E2D','#B58100','#6B6B6B','#0E7490','#9D174D'];
+const sc=v=>{const n=Math.round(parseFloat(String(v).replace(',','.')));return isNaN(n)?3:Math.min(5,Math.max(1,n))};
+const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function parseBook(wb){
+ const sh=n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:''}):null};
+ const A=sh('acciones');if(!A)throw new Error('No encontré la hoja "Acciones".');
+ const hi=A.findIndex(r=>r.some(c=>nz(c)==='accion'));if(hi<0)throw new Error('No encontré la columna "Acción".');
+ const hd=A[hi].map(nz),ix={};
+ for(const[k,h]of Object.entries(COLS)){ix[k]=hd.indexOf(h);if(ix[k]<0&&k!=='inc'&&k!=='id')throw new Error('Falta la columna "'+h+'".')}
+ const ejes=[],seen=new Set();
+ const E=sh('ejes');
+ if(E)for(const r of E.slice(1)){const n=String(r[0]).trim();if(!n||seen.has(n))continue;seen.add(n);const c=String(r[1]).trim();ejes.push([n,/^#?[0-9a-f]{6}$/i.test(c)?(c[0]==='#'?c:'#'+c):PAL[ejes.length%PAL.length]])}
+ const acts=[],ids=new Set();let k=1;
+ for(const r of A.slice(hi+1)){
+  const n=String(r[ix.n]).trim();if(!n)continue;
+  if(ix.inc>=0&&nz(r[ix.inc]).startsWith('n'))continue;
+  let e=String(r[ix.e]).trim()||'Sin eje';
+  if(!seen.has(e)){seen.add(e);ejes.push([e,PAL[ejes.length%PAL.length]])}
+  let id=ix.id>=0?String(r[ix.id]).trim():'';
+  while(!id||ids.has(id))id='A'+(k++);ids.add(id);
+  acts.push({id,e,n,v:{p:sc(r[ix.p]),m:sc(r[ix.m]),t:sc(r[ix.t]),i:sc(r[ix.i])},im:{s:sc(r[ix.s]),c:sc(r[ix.c]),a:sc(r[ix.a])}});
+ }
+ if(!acts.length)throw new Error('La hoja Acciones no tiene acciones incluidas.');
+ const w={p:1,m:1,t:1,i:1,s:1,c:1,a:1},P=sh('pesos');
+ if(P)for(const r of P.slice(1)){const key=String(r[0]).trim();const v=parseFloat(String(r[2]).replace(',','.'));if(key in w&&!isNaN(v)&&v>=0)w[key]=v}
+ return {ejes,acts,w};
+}
+function applyData(ds,label){
+ EJ={};for(const[n,c]of ds.ejes)EJ[n]={n,c};
+ BASE=ds.acts;W0=ds.w;KEY='icc27-x-'+hash(JSON.stringify(ds));
+ loadState();S.acts=S.acts.filter(a=>EJ[a.e]);if(!S.acts.find(a=>a.id===S.sel))S.sel=S.acts[0]?.id;
+ document.getElementById('src').textContent='Datos: '+label+' · '+ds.acts.length+' acciones.';
+ filters();all();
+}
+const msg=t=>document.getElementById('xlmsg').textContent=t;
+document.getElementById('xl').addEventListener('change',async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ if(typeof XLSX==='undefined'){msg('No se pudo cargar el lector de Excel (revisá la conexión a internet).');return}
+ try{
+  const ds=parseBook(XLSX.read(await f.arrayBuffer(),{type:'array'}));
+  const when=new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
+  applyData(ds,f.name+' (cargado el '+when+')');msg('Excel cargado.');
+  try{localStorage.setItem('icc27-excel',JSON.stringify({ds,label:f.name+' (cargado el '+when+')'}))}catch(e){}
+ }catch(e){msg('No pude leer el Excel: '+e.message)}
+});
+(async()=>{
+ if(typeof XLSX!=='undefined'&&location.protocol.startsWith('http')){
+  try{const r=await fetch('matriz_acciones_2027.xlsx',{cache:'no-store'});
+   if(r.ok){applyData(parseBook(XLSX.read(await r.arrayBuffer(),{type:'array'})),'matriz_acciones_2027.xlsx (misma carpeta)');return}}catch(e){}
+ }
+ try{const x=JSON.parse(localStorage.getItem('icc27-excel'));if(x&&x.ds)applyData(x.ds,x.label)}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
