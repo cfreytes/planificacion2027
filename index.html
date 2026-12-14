@@ -4,52 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matriz impacto–viabilidad 2027</title>
-<meta name="claude:search" content="Matriz de priorización de cuatro cuadrantes que ubica las acciones de un plan estratégico según viabilidad e impacto. Cada acción se puntúa de 1 a 5 en criterios de viabilidad e impacto, con pesos ajustables, y el punto se mueve solo en el gráfico. También se pueden agregar acciones nuevas, filtrar por eje, cargar los datos desde un Excel y copiar los puntajes como CSV.">
+<meta name="claude:search" content="Matriz de priorización de cuatro cuadrantes, protegida con clave, que ubica las acciones de un plan estratégico según viabilidad e impacto. Es de solo lectura: los puntajes, ejes, pesos y sentido de cada criterio se cargan desde una planilla de Google Sheets. Se puede filtrar por eje y ver el detalle de cada acción.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root,:root[data-theme]{color-scheme:light;--bg:#ffffff;--ink:#1D1D1B;--mut:#5E5E5B;--ln:#D9D7D3;--soft:#F4F2EF;--or:#EC6907;--dk:#1D1D1B}
+:root,:root[data-theme]{color-scheme:light;--bg:#ffffff;--ink:#1D1D1B;--mut:#5E5E5B;--ln:#D9D7D3;--soft:#F4F2EF;--or:#EC6907}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);background:var(--bg);padding:0 14px;font-weight:600;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);background:var(--bg);padding:0 14px;font-weight:600;font-size:14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.note{font-size:13px;color:var(--mut);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+<style>
+body.locked>*:not(#lock):not(script):not(style){display:none!important}
+#lock{display:none}
+body.locked #lock{display:grid;place-items:center;min-height:100vh;padding:24px}
+#lock form{width:100%;max-width:380px}
+#lock h1{margin-bottom:8px}
+#lock label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px}
+#lock input[type=password]{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:8px;padding:0 12px;font:16px Montserrat,sans-serif}
+#lock input[type=password]:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+#lock .ck{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0 16px}
+#lock .ck input{width:20px;height:20px;accent-color:var(--or)}
+#lock button{width:100%;background:var(--or);border-color:var(--or);color:#fff;font-size:16px}
+#lockmsg{color:#B3261E;font-weight:600;min-height:24px;margin-top:10px;font-size:14px}
+</style>
+<section id="lock"><form id="lockf">
+  <h1>Matriz 2027</h1>
+  <p class="note">Iniciativa Clusters Córdoba · acceso restringido</p>
+  <label for="pw">Clave</label>
+  <input type="password" id="pw" autocomplete="current-password" required>
+  <label class="ck"><input type="checkbox" id="rem"> Recordar en este dispositivo</label>
+  <button type="submit">Entrar</button>
+  <p id="lockmsg" role="status"></p>
+</form></section>
 
 <style>
-header{background:#fff;color:var(--ink);border-bottom:1px solid var(--ln)}
+header{border-bottom:1px solid var(--ln)}
 header .wrap{padding-top:22px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;color:var(--or)}
 header p{margin:6px 0 0;font-size:15px;max-width:62ch}
-.crit{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
-.crit div{background:var(--soft);padding:8px 12px;border-radius:8px;color:var(--mut)}
-.crit div b{color:var(--ink)}
-.crit b{display:block;font-size:14px}
+.crit{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.crit div{background:var(--soft);padding:8px 12px;border-radius:8px;color:var(--mut);max-width:420px}
+.crit b{display:block;font-size:14px;color:var(--ink)}
 </style>
 <header><div class="wrap">
   <div>
     <h1>Matriz impacto–viabilidad · Plan 2027</h1>
-    <p>Iniciativa Clusters Córdoba. Puntuá cada acción de 1 a 5 en cada criterio y se ubica sola en su cuadrante.</p>
+    <p>Iniciativa Clusters Córdoba. Cada acción se ubica según sus puntajes de viabilidad e impacto, cargados en el Google Sheet del plan.</p>
   </div>
   <div class="crit">
-    <div><b>Viabilidad (eje X)</b>Presupuesto · Macroeconomía · Plazos · Interés y participación</div>
-    <div><b>Impacto (eje Y)</b>En sectores · En clusters · Para Córdoba Acelera</div>
+    <div><b>Viabilidad (eje X)</b><span id="cv"></span></div>
+    <div><b>Impacto (eje Y)</b><span id="ci"></span></div>
   </div>
 </div></header>
 
 <style>
-.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 6px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--ln);background:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600}
 .chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .chip[aria-pressed=false]{opacity:.4}
-.note{font-size:13px;color:var(--mut);margin:4px 0 0}
-.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding:10px 0 24px}
+.src{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);padding:0 14px;font-weight:600;font-size:14px;color:inherit;text-decoration:none}
+#warn{color:#B3261E;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding:12px 0 24px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-#chart{width:100%;display:block;touch-action:manipulation}
+#chart{width:100%;display:block}
 #chart text{font-family:Montserrat,sans-serif}
 .dot{cursor:pointer}
 .qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -58,8 +83,14 @@ header p{margin:6px 0 0;font-size:15px;max-width:62ch}
 .q b{font-size:24px;display:block;line-height:1.1}
 </style>
 <div class="wrap">
-  <div class="top" id="filters"></div>
-  <p class="note" id="src">Datos: puntajes acordados el 11/12/2026 (copia incluida en la página).</p>
+  <div class="bar" id="filters"></div>
+  <div class="src">
+    <span class="note" id="srcline">Cargando datos…</span>
+    <button class="pri" id="drv">Actualizar desde Drive</button>
+    <a class="btn" id="gsl" href="#" target="_blank" rel="noopener">Abrir el Sheet</a>
+    <button id="out">Salir</button>
+  </div>
+  <p class="note" id="warn" role="status"></p>
   <div class="main">
     <div>
       <svg id="chart" role="img" aria-label="Matriz de cuatro cuadrantes de viabilidad e impacto"></svg>
@@ -72,21 +103,17 @@ header p{margin:6px 0 0;font-size:15px;max-width:62ch}
 <style>
 #ed{background:var(--soft);border-radius:12px;padding:18px;align-self:start;position:sticky;top:12px}
 @media(max-width:860px){#ed{position:static}}
-#ed h2{font-size:18px;line-height:1.25;margin:4px 0 10px}
+#ed h2{font-size:18px;line-height:1.25;margin:6px 0 4px}
 .tag{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:3px 8px;display:inline-block}
 .grp{margin-top:14px}
 .grp h3{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between}
 .grp h3 span{color:var(--or)}
-.sl{display:grid;grid-template-columns:minmax(0,1fr) 120px 22px;gap:8px;align-items:center;font-size:13px;min-height:36px}
-.sl input{width:100%;accent-color:var(--or);height:32px}
-.sl output{font-weight:700;text-align:right}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 90px 52px;gap:8px;align-items:center;font-size:13px;min-height:28px}
+.sc .t{height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.sc .t i{display:block;height:100%;background:var(--or);border-radius:4px}
+.sc output{font-weight:700;text-align:right;white-space:nowrap}
+.sc small{color:var(--mut);font-weight:500}
 .res{margin-top:14px;padding:12px;border-radius:8px;background:var(--bg);font-size:14px;font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-#ed input[type=text],#ed select,.add input,.add select{min-height:44px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
-details{margin-top:14px;font-size:13px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-.w{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px;align-items:center;margin:4px 0}
-.w input{min-height:36px;border:1.5px solid var(--ln);border-radius:6px;background:var(--bg);padding:0 6px;font-size:16px;width:100%}
 </style>
 
 <style>
@@ -98,297 +125,200 @@ tr.r{cursor:pointer}
 tr.r:hover td,tr.on td{background:var(--soft)}
 td.n{font-weight:700;white-space:nowrap}
 td.num{font-variant-numeric:tabular-nums;font-weight:600}
-.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin:14px 0}
-@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
-a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);padding:0 14px;font-weight:600;font-size:14px;color:inherit;text-decoration:none}
-label.btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--or);color:var(--or);padding:0 14px;font-weight:600;font-size:14px}
-label.btn:focus-within{outline:3px solid var(--or)}
-button.pri{background:var(--or);border-color:var(--or);color:#fff}
-#csvbox{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;display:none;margin-top:8px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);padding:8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-footer{background:#fff;color:var(--mut);font-size:13px;margin-top:28px;border-top:1px solid var(--ln)}
+footer{color:var(--mut);font-size:13px;margin-top:28px;border-top:1px solid var(--ln)}
 footer .wrap{padding:18px 16px}
 </style>
 <div class="wrap list">
   <h2>Todas las acciones</h2>
-  <p class="note">Ordenadas por cuadrante y puntaje. Tocá una fila para editarla.</p>
-  <form class="add" id="addf">
-    <input type="text" id="addn" placeholder="Nueva acción (ej.: idea que surja durante el año)" aria-label="Nombre de la nueva acción">
-    <select id="adde" aria-label="Eje de la nueva acción"></select>
-    <button class="pri" type="submit">Agregar</button>
-  </form>
+  <p class="note">Ordenadas por cuadrante y puntaje. Tocá una fila para ver su detalle.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Acción</th><th>Eje</th><th>Viab.</th><th>Impacto</th><th>Cuadrante</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="tools">
-    <button id="copy">Copiar puntajes (CSV)</button>
-    <button id="drv" class="pri">Actualizar desde Drive</button>
-    <a class="btn" id="gsl" href="https://docs.google.com/spreadsheets/d/17xAM8oizJy3x1DOqVwcczBMszFpD_4fb5ykPdQLu7MY/edit" target="_blank" rel="noopener">Abrir el Sheet</a>
-    <label class="btn" for="xl">Cargar Excel</label><input type="file" id="xl" accept=".xlsx,.xls" hidden>
-    <button id="reset">Volver a los datos de origen</button>
-  </div>
-  <p class="note" id="xlmsg" role="status"></p>
-  <textarea id="csvbox" readonly aria-label="Puntajes en CSV"></textarea>
-  <p class="note">La fuente de datos es el Google Sheet <b>matriz_acciones_2027</b> en Drive: ahí se borran, unifican y agregan acciones. La página lo lee cada vez que se abre; después de editarlo, tocá "Actualizar desde Drive". "Cargar Excel" sirve para probar con un archivo suelto. Lo que muevan acá con los controles queda solo en este navegador.</p>
 </div>
-<footer><div class="wrap">Criterio de cuadrantes: el corte está en 3 (punto medio de la escala 1–5). Cada eje es el promedio ponderado de sus criterios; los pesos se cambian en el panel de edición. Ejes según el borrador del Plan Estratégico ICC 2027.</div></footer>
+<footer><div class="wrap">Página de solo lectura: las acciones, los puntajes, los ejes, los pesos y el sentido de cada criterio se editan en el Google Sheet. Cada eje es el promedio ponderado de sus criterios. En los criterios marcados como inversos, un puntaje alto resta (se calcula como 6 menos el puntaje). Los criterios sin puntaje no cuentan en el promedio. El corte de cuadrantes está en 3.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 {
-let EJ={
- I:{n:'Posicionamiento internacional',c:'#1F5FBF'},
- II:{n:'Innovación',c:'#EC6907'},
- III:{n:'Negocio',c:'#1E8C7E'},
- IV:{n:'Talento y empleo',c:'#8E44AD'},
- V:{n:'Articulación',c:'#C8384E'},
- VI:{n:'Triple impacto',c:'#5B8E2D'},
- VII:{n:'Inteligencia',c:'#B58100'},
- G:{n:'Gestión del plan',c:'#6B6B6B'}
-};
-const CV=[['p','Presupuesto'],['m','Macroeconomía y fluctuaciones externas'],['t','Plazos'],['i','Interés y participación']];
-const CI=[['s','En sectores'],['c','En clusters'],['a','Para Córdoba Acelera']];
-const RAW=[
-['1','I','Agenda con CaCEC, ProCórdoba y agencias del exterior',[5,2,5,3],[4,3,4]],
-['2','I','Relevamiento de actores internacionales por cluster',[5,5,5,3],[2,3,4]],
-['3','I','Boletín mensual de oportunidades (ferias, misiones y financiamiento)',[5,3,5,2],[3,4,2]],
-['5','II','Convocatoria de 3 a 4 proyectos cofinanciados',[1,4,2,4],[4,5,5]],
-['6','II','Acompañamiento en la formulación de proyectos',[5,5,2,4],[4,5,3]],
-['8','II','Peer Learning Sessions bimestrales',[5,5,5,3],[1,3,5]],
-['9','III','Rondas de negocio sectoriales',[3,5,4,5],[5,2,5]],
-['11','III','Pitch and Link con inversores',[4,2,4,4],[4,4,3]],
-['12','III','Propuesta de servicios propia de cada cluster',[2,4,2,3],[2,5,5]],
-['13','IV','Seguimiento del programa de prácticas profesionales',[5,5,4,2],[1,3,1]],
-['14','IV','Estudio de brecha entre perfiles demandados y oferta universitaria',[4,5,3,3],[5,3,4]],
-['15','IV','Proyectos de upskilling y reskilling',[2,4,2,3],[5,4,4]],
-['16','IV','Investigación con la UNC sobre empleo en sectores clusterizados',[5,5,2,2],[4,3,5]],
-['17','VII','Mesas con el Ejecutivo y agenda normativa sectorial',[5,4,3,5],[4,2,3]],
-['18','IV','Encuentros de los clusters con inversores y universidades',[5,4,3,3],[3,4,4]],
-['19','VI','Relevamiento de qué hacen otras agencias en sostenibilidad',[5,5,5,2],[3,3,2]],
-['20','VI','Criterio de sostenibilidad en los proyectos cofinanciados',[1,3,2,2],[3,4,3]],
-['21','VII','Informes sectoriales con benchmarking global',[5,5,3,3],[3,4,5]],
-['G1','G','Hojas de ruta 2027 de cada cluster (SPRI)',[5,5,1,2],[3,5,4]],
-['G2','G','Reunión mensual con cluster managers',[5,5,4,4],[1,3,4]],
-['G3','G','Plataforma de evaluación de clusters',[4,5,3,5],[1,3,5]],
-['G4','G','Capacitación de cluster managers',[3,5,3,2],[1,5,3]]
-];
-let BASE=RAW.map(([id,e,n,v,im])=>({id,e,n,v:{p:v[0],m:v[1],t:v[2],i:v[3]},im:{s:im[0],c:im[1],a:im[2]}}));
-let W0={p:1,m:1,t:1,i:1,s:1,c:1,a:1};
-let KEY='icc27-matriz-v4';
-let S;
-const fresh=()=>({acts:JSON.parse(JSON.stringify(BASE)),w:{...W0},sel:BASE[0]?.id,off:[],nid:1});
-const loadState=()=>{S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.acts)S={...S,...s}}catch(e){}};
-loadState();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const avg=(o,ks)=>{let t=0,w=0;for(const[k]of ks){t+=S.w[k]*o[k];w+=S.w[k]}return w?t/w:3};
-const V=a=>avg(a.v,CV),I=a=>avg(a.im,CI);
+const BLOB={"s": "MxUHIw8k3LQiY0VgcHZiEw==", "iv": "VesznnhaZjZ/BpoL", "ct": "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", "it": 210000};
+let GS='',EMBED=null;
+const PAL=['#1F5FBF','#EC6907','#1E8C7E','#8E44AD','#C8384E','#5B8E2D','#B58100','#6B6B6B','#0E7490','#9D174D'];
 const Q=[
  {k:'pri',n:'Prioridades',d:'Alto impacto, alta viabilidad',c:'#EC6907'},
  {k:'apu',n:'Apuestas estratégicas',d:'Alto impacto, baja viabilidad: buscar socios o fondos',c:'#1F5FBF'},
  {k:'com',n:'Complementarias',d:'Bajo impacto, alta viabilidad',c:'#6B6B6B'},
  {k:'rev',n:'Revisar o postergar',d:'Bajo impacto, baja viabilidad',c:'#C8384E'}
 ];
-const quad=a=>{const v=V(a)>=3,i=I(a)>=3;return i?(v?Q[0]:Q[1]):(v?Q[2]:Q[3])};
-const f1=x=>x.toFixed(1).replace('.',',');
+let EJ={},CR=[],ACTS=[],sel=null,off=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>x==null?'–':x.toFixed(1).replace('.',',');
+const avg=(a,g)=>{let t=0,w=0;for(const c of CR){if(c.g!==g)continue;const v=a.sc[c.k];if(v==null)continue;t+=c.w*(c.inv?6-v:v);w+=c.w}return w?t/w:null};
+const V=a=>avg(a,'V'),I=a=>avg(a,'I');
+const quad=a=>{const v=V(a),i=I(a);if(v==null||i==null)return null;return i>=3?(v>=3?Q[0]:Q[1]):(v>=3?Q[2]:Q[3])};
 const svg=document.getElementById('chart');
 
-function filters(){
- document.getElementById('filters').innerHTML=Object.entries(EJ).map(([k,e])=>`<button class="chip" data-f="${k}" aria-pressed="${!S.off.includes(k)}"><i style="background:${e.c}"></i>${e.n}</button>`).join('');
- document.getElementById('adde').innerHTML=Object.entries(EJ).map(([k,e])=>`<option value="${k}">${e.n}</option>`).join('');
+function header(){
+ const t=g=>CR.filter(c=>c.g===g).map(c=>esc(c.n.replace(/^Impacto (en |para )?/,''))+(c.inv?' (inverso)':'')).join(' · ');
+ document.getElementById('cv').textContent='';document.getElementById('cv').innerHTML=t('V');
+ document.getElementById('ci').innerHTML=t('I');
 }
-
+function filters(){
+ document.getElementById('filters').innerHTML=Object.entries(EJ).filter(([k])=>ACTS.some(a=>a.e===k)).map(([k,e])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${!off.includes(k)}"><i style="background:${esc(e.c)}"></i>${esc(e.n)}</button>`).join('');
+}
 function draw(){
  const W=svg.clientWidth||600,H=Math.max(380,Math.min(640,W*.82));
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
  const m={l:46,r:12,t:12,b:46},pw=W-m.l-m.r,ph=H-m.t-m.b;
  const x=v=>m.l+(v-1)/4*pw,y=v=>m.t+(5-v)/4*ph;
- const mx=x(3),my=y(3),R=W<500?11:13;
- const ink=getComputedStyle(document.body).color;
+ const mx=x(3),my=y(3),R=W<500?11:13,ink='#1D1D1B';
  let g=`<rect x="${mx}" y="${m.t}" width="${m.l+pw-mx}" height="${my-m.t}" fill="#EC6907" opacity=".12"/>
  <rect x="${m.l}" y="${m.t}" width="${mx-m.l}" height="${my-m.t}" fill="#1F5FBF" opacity=".08"/>
  <rect x="${mx}" y="${my}" width="${m.l+pw-mx}" height="${m.t+ph-my}" fill="#888" opacity=".08"/>
  <rect x="${m.l}" y="${my}" width="${mx-m.l}" height="${m.t+ph-my}" fill="#C8384E" opacity=".07"/>`;
- for(let i=1;i<=5;i++){g+=`<text x="${x(i)}" y="${m.t+ph+18}" text-anchor="middle" font-size="12" fill="${ink}" opacity=".6">${i}</text><text x="${m.l-10}" y="${y(i)+4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${i}</text>`}
+ for(let i=1;i<=5;i++)g+=`<text x="${x(i)}" y="${m.t+ph+18}" text-anchor="middle" font-size="12" fill="${ink}" opacity=".6">${i}</text><text x="${m.l-10}" y="${y(i)+4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".6">${i}</text>`;
  g+=`<line x1="${mx}" y1="${m.t}" x2="${mx}" y2="${m.t+ph}" stroke="${ink}" stroke-width="1.5"/><line x1="${m.l}" y1="${my}" x2="${m.l+pw}" y2="${my}" stroke="${ink}" stroke-width="1.5"/>
  <rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="${ink}" stroke-opacity=".25"/>
  <text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">Viabilidad →</text>
  <text transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">Impacto →</text>`;
- const fs=W<500?11:13;
- const lab=(q,tx,ty,anc)=>`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="800" fill="${q.c}">${q.n}</text>`;
+ const fs=W<500?11:13,lab=(q,tx,ty,anc)=>`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${fs}" font-weight="800" fill="${q.c}">${q.n}</text>`;
  g+=lab(Q[0],m.l+pw-8,m.t+18,'end')+lab(Q[1],m.l+8,m.t+18,'start')+lab(Q[2],m.l+pw-8,m.t+ph-8,'end')+lab(Q[3],m.l+8,m.t+ph-8,'start');
- const placed=[];let dots='',sel='';
- for(const a of S.acts){
-  if(S.off.includes(a.e))continue;
-  const bx=x(V(a)),by=y(I(a));let px=bx,py=by;
-  for(let k=0;k<60;k++){
-   const ang=k*2.4,rr=k?R*.9*Math.sqrt(k):0;px=bx+Math.cos(ang)*rr;py=by+Math.sin(ang)*rr;
-   const okSide=(V(a)>=3?px>=mx:px<mx)&&(I(a)>=3?py<=my:py>my);if(okSide&&!placed.some(p=>Math.hypot(p[0]-px,p[1]-py)<2*R+1))break;
-  }
-  px=Math.max(m.l+R,Math.min(m.l+pw-R,px));py=Math.max(m.t+R,Math.min(m.t+ph-R,py));
-  placed.push([px,py]);
-  const on=a.id===S.sel,c=EJ[a.e].c;
-  const d=`<g class="dot" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.id+' '+a.n)}"><title>${esc(a.id+'. '+a.n)} · Viab. ${f1(V(a))} · Impacto ${f1(I(a))}</title>
-  ${on?`<circle cx="${px}" cy="${py}" r="${R+5}" fill="none" stroke="${c}" stroke-width="3"/>`:''}
-  <circle cx="${px}" cy="${py}" r="${R}" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>
+ const placed=[];let dots='',top='';
+ for(const a of ACTS){
+  if(off.includes(a.e))continue;const v=V(a),iv=I(a);if(v==null||iv==null)continue;
+  const bx=x(v),by=y(iv);let px=bx,py=by;
+  for(let k=0;k<80;k++){const ang=k*2.4,rr=k?R*.9*Math.sqrt(k):0;px=bx+Math.cos(ang)*rr;py=by+Math.sin(ang)*rr;
+   const ok=(v>=3?px>=mx:px<mx)&&(iv>=3?py<=my:py>my);if(ok&&!placed.some(p=>Math.hypot(p[0]-px,p[1]-py)<2*R+1))break}
+  px=Math.max(m.l+R,Math.min(m.l+pw-R,px));py=Math.max(m.t+R,Math.min(m.t+ph-R,py));placed.push([px,py]);
+  const on=a.id===sel,c=(EJ[a.e]||{c:'#6B6B6B'}).c;
+  const d=`<g class="dot" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.id+' '+a.n)}"><title>${esc(a.id+'. '+a.n)} · Viab. ${f1(v)} · Impacto ${f1(iv)}</title>
+  ${on?`<circle cx="${px}" cy="${py}" r="${R+5}" fill="none" stroke="${esc(c)}" stroke-width="3"/>`:''}
+  <circle cx="${px}" cy="${py}" r="${R}" fill="${esc(c)}" stroke="#fff" stroke-width="1.5"/>
   <text x="${px}" y="${py+4}" text-anchor="middle" font-size="${a.id.length>2?9:11}" font-weight="700" fill="#fff">${esc(a.id)}</text></g>`;
-  on?sel=d:dots+=d;
+  on?top=d:dots+=d;
  }
- svg.innerHTML=g+dots+sel;
+ svg.innerHTML=g+dots+top;
 }
-
 function qs(){
- const vis=S.acts.filter(a=>!S.off.includes(a.e));
+ const vis=ACTS.filter(a=>!off.includes(a.e));
  document.getElementById('qs').innerHTML=Q.map(q=>`<div class="q" style="border-left:4px solid ${q.c}"><b style="color:${q.c}">${vis.filter(a=>quad(a)===q).length}</b>${q.n}<br><span style="color:var(--mut)">${q.d}</span></div>`).join('');
 }
-
-function editor(){
- const a=S.acts.find(x=>x.id===S.sel)||S.acts[0];if(!a){document.getElementById('ed').innerHTML='';return}
- S.sel=a.id;const e=EJ[a.e],q=quad(a);
- const sl=(grp,k,n)=>`<label class="sl"><span>${n}</span><input type="range" min="1" max="5" step="1" value="${a[grp][k]}" data-g="${grp}" data-k="${k}"><output>${a[grp][k]}</output></label>`;
- const wt=(k,n)=>`<label class="w"><span>${n}</span><input type="number" min="0" max="5" step="0.5" value="${S.w[k]}" data-w="${k}"></label>`;
- document.getElementById('ed').innerHTML=`
- <span class="tag" style="background:${e.c}">${a.id} · ${e.n}</span>
+function detail(){
+ const a=ACTS.find(x=>x.id===sel);const ed=document.getElementById('ed');if(!a){ed.innerHTML='';return}
+ const e=EJ[a.e]||{n:a.e,c:'#6B6B6B'},q=quad(a);
+ const row=c=>{const v=a.sc[c.k];return`<div class="sc"><span>${esc(c.n)}${c.inv?' <small>(inverso)</small>':''}</span><span class="t">${v==null?'':`<i style="width:${v*20}%"></i>`}</span><output>${v==null?'<small>sin puntaje</small>':v}</output></div>`};
+ ed.innerHTML=`<span class="tag" style="background:${esc(e.c)}">${esc(a.id)} · ${esc(e.n)}</span>
  <h2>${esc(a.n)}</h2>
- ${a.custom?`<input type="text" id="rn" value="${esc(a.n)}" aria-label="Nombre de la acción">`:''}
- <div class="grp"><h3>Viabilidad <span id="vv">${f1(V(a))}</span></h3>${CV.map(([k,n])=>sl('v',k,n)).join('')}</div>
- <div class="grp"><h3>Impacto <span id="iv">${f1(I(a))}</span></h3>${CI.map(([k,n])=>sl('im',k,n)).join('')}</div>
- <div class="res" id="qr" style="border-left:4px solid ${q.c}">Cuadrante: <span style="color:${q.c}">${q.n}</span></div>
- <p class="note">5 = muy favorable. En presupuesto y macroeconomía, 5 significa que la acción depende poco de fondos o del contexto.</p>
- ${a.custom?`<div class="row"><button id="del">Eliminar esta acción</button></div>`:''}
- <details><summary>Pesos de los criterios (para todas las acciones)</summary>
- ${CV.map(([k,n])=>wt(k,n)).join('')}${CI.map(([k,n])=>wt(k,n)).join('')}
- <button id="w0" style="margin-top:6px">Restablecer pesos de origen</button></details>`;
+ <div class="grp"><h3>Viabilidad <span>${f1(V(a))}</span></h3>${CR.filter(c=>c.g==='V').map(row).join('')}</div>
+ <div class="grp"><h3>Impacto <span>${f1(I(a))}</span></h3>${CR.filter(c=>c.g==='I').map(row).join('')}</div>
+ <div class="res" style="border-left:4px solid ${q?q.c:'#999'}">Cuadrante: <span style="color:${q?q.c:'#999'}">${q?q.n:'faltan puntajes'}</span></div>
+ <p class="note">Puntajes de 1 a 5. En los criterios inversos, 5 significa que la acción depende mucho de ese factor, así que resta viabilidad.</p>`;
 }
-
 function table(){
- const ord=Q.map(q=>q.k);
- const rows=[...S.acts].filter(a=>!S.off.includes(a.e)).sort((a,b)=>ord.indexOf(quad(a).k)-ord.indexOf(quad(b).k)||(I(b)+V(b))-(I(a)+V(a)));
- document.getElementById('tb').innerHTML=rows.map(a=>{const q=quad(a);return`<tr class="r${a.id===S.sel?' on':''}" data-id="${esc(a.id)}"><td class="n" style="color:${EJ[a.e].c}">${esc(a.id)}</td><td>${esc(a.n)}</td><td>${EJ[a.e].n}</td><td class="num">${f1(V(a))}</td><td class="num">${f1(I(a))}</td><td style="color:${q.c};font-weight:700">${q.n}</td></tr>`}).join('');
+ const ord=Q.map(q=>q.k),qi=a=>{const q=quad(a);return q?ord.indexOf(q.k):9};
+ const rows=ACTS.filter(a=>!off.includes(a.e)).sort((a,b)=>qi(a)-qi(b)||((I(b)||0)+(V(b)||0))-((I(a)||0)+(V(a)||0)));
+ document.getElementById('tb').innerHTML=rows.map(a=>{const q=quad(a),c=(EJ[a.e]||{c:'#6B6B6B'}).c;return`<tr class="r${a.id===sel?' on':''}" data-id="${esc(a.id)}"><td class="n" style="color:${esc(c)}">${esc(a.id)}</td><td>${esc(a.n)}</td><td>${esc(a.e)}</td><td class="num">${f1(V(a))}</td><td class="num">${f1(I(a))}</td><td style="color:${q?q.c:'#999'};font-weight:700">${q?q.n:'Faltan puntajes'}</td></tr>`}).join('');
+}
+const all=()=>{draw();qs();detail();table()};
+function apply(ds,label){
+ EJ={};for(const[n,c]of ds.ejes)EJ[n]={n,c};
+ for(const a of ds.acts)if(!EJ[a.e])EJ[a.e]={n:a.e,c:PAL[Object.keys(EJ).length%PAL.length]};
+ CR=ds.crit;ACTS=ds.acts;off=off.filter(k=>EJ[k]);
+ if(!ACTS.find(a=>a.id===sel))sel=ACTS[0]?.id;
+ document.getElementById('srcline').textContent='Datos: '+label+' · '+ACTS.length+' acciones.';
+ header();filters();all();
 }
 
-const all=()=>{draw();qs();editor();table();save()};
-const light=()=>{draw();qs();table();save();
- const a=S.acts.find(x=>x.id===S.sel);if(!a)return;const q=quad(a);
- document.getElementById('vv').textContent=f1(V(a));document.getElementById('iv').textContent=f1(I(a));
- const r=document.getElementById('qr');r.style.borderLeftColor=q.c;r.innerHTML=`Cuadrante: <span style="color:${q.c}">${q.n}</span>`};
-const pick=id=>{S.sel=id;all()};
-
-svg.addEventListener('click',ev=>{const d=ev.target.closest('.dot');if(d)pick(d.dataset.id)});
-svg.addEventListener('keydown',ev=>{const d=ev.target.closest('.dot');if(d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(d.dataset.id)}});
-document.getElementById('tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){pick(r.dataset.id);if(innerWidth<=860)document.getElementById('ed').scrollIntoView({behavior:'smooth'})}});
-document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;S.off=S.off.includes(k)?S.off.filter(x=>x!==k):[...S.off,k];b.setAttribute('aria-pressed',!S.off.includes(k));draw();qs();table();save()});
-const ed=document.getElementById('ed');
-ed.addEventListener('input',ev=>{
- const t=ev.target,a=S.acts.find(x=>x.id===S.sel);
- if(t.dataset.g){a[t.dataset.g][t.dataset.k]=+t.value;t.nextElementSibling.textContent=t.value;light()}
- else if(t.dataset.w){const v=parseFloat(t.value);S.w[t.dataset.w]=isNaN(v)||v<0?0:v;light()}
- else if(t.id==='rn'){a.n=t.value;ed.querySelector('h2').textContent=t.value;draw();table();save()}
-});
-ed.addEventListener('click',ev=>{
- if(ev.target.id==='del'){S.acts=S.acts.filter(x=>x.id!==S.sel);S.sel=S.acts[0]?.id;all()}
- if(ev.target.id==='w0'){S.w={...W0};all()}
-});
-document.getElementById('addf').addEventListener('submit',ev=>{
- ev.preventDefault();const n=document.getElementById('addn').value.trim();if(!n)return;
- const id='N'+(S.nid++);S.acts.push({id,e:document.getElementById('adde').value,n,v:{p:3,m:3,t:3,i:3},im:{s:3,c:3,a:3},custom:true});
- S.off=S.off.filter(x=>x!==document.getElementById('adde').value);filters();
- document.getElementById('addn').value='';pick(id);
-});
-const csv=()=>{const h=['id','eje','accion',...CV.map(c=>c[1]),'viabilidad',...CI.map(c=>'impacto '+c[1].toLowerCase()),'impacto','cuadrante'];
- const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
- return [h.map(q).join(','),...S.acts.map(a=>[a.id,EJ[a.e].n,a.n,...CV.map(([k])=>a.v[k]),V(a).toFixed(2),...CI.map(([k])=>a.im[k]),I(a).toFixed(2),quad(a).n].map(q).join(','))].join('\n')};
-document.getElementById('copy').addEventListener('click',async ev=>{
- const t=csv(),b=ev.target,box=document.getElementById('csvbox');
- try{await navigator.clipboard.writeText(t);b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar puntajes (CSV)',1800)}
- catch(e){box.style.display='block';box.value=t;box.select();b.textContent='Seleccioná y copiá el texto de abajo'}
-});
-let armed=false;
-document.getElementById('reset').addEventListener('click',ev=>{
- if(!armed){armed=true;ev.target.textContent='¿Seguro? Tocá de nuevo para borrar los cambios';setTimeout(()=>{armed=false;ev.target.textContent='Volver a los datos de origen'},4000);return}
- armed=false;ev.target.textContent='Volver a los datos de origen';S=fresh();filters();all();
-});
-const ro=new ResizeObserver(draw);ro.observe(svg);
-new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-filters();all();
-
-/* ---- Excel como fuente de datos ---- */
-const nz=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const COLS={id:'id',e:'eje',n:'accion',inc:'incluir',p:'presupuesto',m:'macroeconomia y fluctuaciones externas',t:'plazos',i:'interes y participacion',s:'impacto en sectores',c:'impacto en clusters',a:'impacto para cordoba acelera'};
-const PAL=['#1F5FBF','#EC6907','#1E8C7E','#8E44AD','#C8384E','#5B8E2D','#B58100','#6B6B6B','#0E7490','#9D174D'];
-const sc=v=>{const n=Math.round(parseFloat(String(v).replace(',','.')));return isNaN(n)?3:Math.min(5,Math.max(1,n))};
-const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)};
-function parseBook(wb){
- return parseSheets(n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:''}):null});
-}
-function parseSheets(sh){
+/* ---- lectura del Google Sheet ---- */
+const nz=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const num=v=>{const s=String(v??'').trim().replace(',','.');if(s==='')return null;const n=parseFloat(s);return isNaN(n)?null:n};
+function parse(sh){
  const A=sh('acciones');if(!A)throw new Error('No encontré la hoja "Acciones".');
  const hi=A.findIndex(r=>r.some(c=>nz(c)==='accion'));if(hi<0)throw new Error('No encontré la columna "Acción".');
- const hd=A[hi].map(nz),ix={};
- for(const[k,h]of Object.entries(COLS)){ix[k]=hd.indexOf(h);if(ix[k]<0&&k!=='inc'&&k!=='id')throw new Error('Falta la columna "'+h+'".')}
- const ejes=[],seen=new Set();
- const E=sh('ejes');
- if(E)for(const r of E.slice(1)){const n=String(r[0]).trim();if(!n||seen.has(n))continue;seen.add(n);const c=String(r[1]).trim();ejes.push([n,/^#?[0-9a-f]{6}$/i.test(c)?(c[0]==='#'?c:'#'+c):PAL[ejes.length%PAL.length]])}
+ const hd=A[hi].map(nz),col=h=>hd.indexOf(nz(h));
+ const iId=col('ID'),iE=col('Eje'),iN=col('Acción'),iInc=col('Incluir');
+ let crit=[];const P=sh('pesos');
+ if(P){const ph=P[0].map(nz),pc=h=>ph.indexOf(h);const k=pc('clave'),n=pc('criterio'),w=pc('peso'),g=pc('grupo'),s=pc('sentido');
+  for(const r of P.slice(1)){const name=String(r[n]??'').trim();if(!name)continue;const gr=nz(r[g]).startsWith('v')?'V':'I';const wt=num(r[w]);
+   crit.push({k:String(r[k]||name).trim(),n:name,w:wt==null||wt<0?1:wt,g:gr,inv:s>=0&&nz(r[s]).startsWith('inv')})}}
+ if(!crit.length)crit=EMBED.crit.map(c=>({...c}));
+ const miss=crit.filter(c=>col(c.n)<0).map(c=>c.n);crit=crit.filter(c=>col(c.n)>=0);
+ if(!crit.some(c=>c.g==='V')||!crit.some(c=>c.g==='I'))throw new Error('Faltan columnas de viabilidad o de impacto en la hoja Acciones.');
+ const ejes=[],seen=new Set(),E=sh('ejes');
+ if(E)for(const r of E.slice(1)){const n=String(r[0]??'').trim();if(!n||seen.has(n))continue;seen.add(n);const c=String(r[1]??'').trim();ejes.push([n,/^#?[0-9a-f]{6}$/i.test(c)?(c[0]==='#'?c:'#'+c):PAL[ejes.length%PAL.length]])}
  const acts=[],ids=new Set();let k=1;
  for(const r of A.slice(hi+1)){
-  const n=String(r[ix.n]).trim();if(!n)continue;
-  if(ix.inc>=0&&nz(r[ix.inc]).startsWith('n'))continue;
-  let e=String(r[ix.e]).trim()||'Sin eje';
-  if(!seen.has(e)){seen.add(e);ejes.push([e,PAL[ejes.length%PAL.length]])}
-  let id=ix.id>=0?String(r[ix.id]).trim():'';
-  while(!id||ids.has(id))id='A'+(k++);ids.add(id);
-  acts.push({id,e,n,v:{p:sc(r[ix.p]),m:sc(r[ix.m]),t:sc(r[ix.t]),i:sc(r[ix.i])},im:{s:sc(r[ix.s]),c:sc(r[ix.c]),a:sc(r[ix.a])}});
+  const n=String(r[iN]??'').trim();if(!n)continue;
+  if(iInc>=0&&nz(r[iInc]).startsWith('n'))continue;
+  let id=iId>=0?String(r[iId]??'').trim():'';while(!id||ids.has(id))id='A'+(k++);ids.add(id);
+  const sc={};for(const c of crit){const v=num(r[col(c.n)]);sc[c.k]=v==null?null:Math.min(5,Math.max(1,v))}
+  acts.push({id,e:String(r[iE]??'').trim()||'Sin eje',n,sc});
  }
  if(!acts.length)throw new Error('La hoja Acciones no tiene acciones incluidas.');
- const w={p:1,m:1,t:1,i:1,s:1,c:1,a:1},P=sh('pesos');
- if(P)for(const r of P.slice(1)){const key=String(r[0]).trim();const v=parseFloat(String(r[2]).replace(',','.'));if(key in w&&!isNaN(v)&&v>=0)w[key]=v}
- return {ejes,acts,w};
+ return {ejes,crit,acts,miss};
 }
-function applyData(ds,label){
- EJ={};for(const[n,c]of ds.ejes)EJ[n]={n,c};
- BASE=ds.acts;W0=ds.w;KEY='icc27-x-'+hash(JSON.stringify(ds));
- loadState();S.acts=S.acts.filter(a=>EJ[a.e]);if(!S.acts.find(a=>a.id===S.sel))S.sel=S.acts[0]?.id;
- document.getElementById('src').textContent='Datos: '+label+' · '+ds.acts.length+' acciones.';
- filters();all();
-}
-const msg=t=>document.getElementById('xlmsg').textContent=t;
-document.getElementById('xl').addEventListener('change',async ev=>{
- const f=ev.target.files[0];ev.target.value='';if(!f)return;
- if(typeof XLSX==='undefined'){msg('No se pudo cargar el lector de Excel (revisá la conexión a internet).');return}
- try{
-  const ds=parseBook(XLSX.read(await f.arrayBuffer(),{type:'array'}));
-  const when=new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
-  applyData(ds,f.name+' (cargado el '+when+')');msg('Excel cargado.');
-  try{localStorage.setItem('icc27-excel',JSON.stringify({ds,label:f.name+' (cargado el '+when+')'}))}catch(e){}
- }catch(e){msg('No pude leer el Excel: '+e.message)}
-});
-const SHEET_ID='17xAM8oizJy3x1DOqVwcczBMszFpD_4fb5ykPdQLu7MY';
-const GS='https://docs.google.com/spreadsheets/d/'+SHEET_ID;
-const hhmm=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+const fromBook=wb=>parse(n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:'',raw:false}):null});
 async function fromDrive(){
- /* 1) libro completo en .xlsx */
  try{const r=await fetch(GS+'/export?format=xlsx&t='+Date.now(),{cache:'no-store'});
-  if(r.ok){const buf=await r.arrayBuffer();if(new Uint8Array(buf.slice(0,2))[0]===0x50)return parseBook(XLSX.read(buf,{type:'array'}))}}catch(e){}
- /* 2) hoja por hoja en CSV */
+  if(r.ok){const b=await r.arrayBuffer();if(new Uint8Array(b.slice(0,2))[0]===0x50)return fromBook(XLSX.read(b,{type:'array'}))}}catch(e){}
  const get=async n=>{const r=await fetch(GS+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(n)+'&t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error('sin acceso');const t=await r.text();if(/^\s*</.test(t))throw new Error('sin acceso');
+  if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
   const wb=XLSX.read(t,{type:'string',raw:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})};
  const [A,E,P]=await Promise.all(['Acciones','Ejes','Pesos'].map(n=>get(n).catch(()=>null)));
  if(!A)throw new Error('sin acceso');
- return parseSheets(n=>({acciones:A,ejes:E,pesos:P})[n]||null);
+ return parse(n=>({acciones:A,ejes:E,pesos:P})[n]||null);
 }
-async function loadDrive(manual){
- if(typeof XLSX==='undefined'){msg('No se pudo cargar el lector de planillas (revisá la conexión a internet).');return false}
- msg('Leyendo el Sheet de Drive…');
- try{const ds=await fromDrive();applyData(ds,'Google Sheet en Drive, leído a las '+hhmm());msg('');
-  try{localStorage.setItem('icc27-excel',JSON.stringify({ds,label:'Google Sheet en Drive (última lectura guardada)'}))}catch(e){}
-  return true}
- catch(e){msg('No pude leer el Sheet de Drive. Revisá que esté compartido como "Cualquier persona con el enlace · Lector". Se muestran los últimos datos guardados.');return false}
+const warn=t=>document.getElementById('warn').textContent=t;
+const hhmm=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+async function loadDrive(){
+ if(typeof XLSX==='undefined'){warn('No se pudo cargar el lector de planillas. Revisá la conexión a internet.');return}
+ const b=document.getElementById('drv');b.disabled=true;b.textContent='Leyendo…';
+ try{const ds=await fromDrive();apply(ds,'Google Sheet en Drive, leído a las '+hhmm());
+  warn(ds.miss.length?'En la hoja Acciones no encontré estas columnas: '+ds.miss.join(', ')+'.':'');
+  try{localStorage.setItem('icc27-drive',JSON.stringify(ds))}catch(e){}}
+ catch(e){warn('No pude leer el Sheet de Drive. Revisá que esté compartido como «Cualquier persona con el enlace · Lector». Se muestran los últimos datos guardados.')}
+ b.disabled=false;b.textContent='Actualizar desde Drive';
 }
-document.getElementById('drv').addEventListener('click',()=>loadDrive(true));
+
+svg.addEventListener('click',ev=>{const d=ev.target.closest('.dot');if(d){sel=d.dataset.id;all()}});
+svg.addEventListener('keydown',ev=>{const d=ev.target.closest('.dot');if(d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();sel=d.dataset.id;all()}});
+document.getElementById('tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){sel=r.dataset.id;all();if(innerWidth<=860)document.getElementById('ed').scrollIntoView({behavior:'smooth'})}});
+document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;off=off.includes(k)?off.filter(x=>x!==k):[...off,k];b.setAttribute('aria-pressed',!off.includes(k));draw();qs();table()});
+document.getElementById('drv').addEventListener('click',loadDrive);
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ---- clave ---- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const KK='icc27-k';
+async function keyFromPw(pw){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(BLOB.s),iterations:BLOB.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+}
+async function open(key){
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(BLOB.iv)},key,b64(BLOB.ct));
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+function start(sec){
+ GS='https://docs.google.com/spreadsheets/d/'+sec.sheet;EMBED=sec.embed;
+ document.getElementById('gsl').href=GS+'/edit';
+ document.body.classList.remove('locked');
+ let cached=null;try{cached=JSON.parse(localStorage.getItem('icc27-drive'))}catch(e){}
+ if(cached&&cached.acts&&cached.crit)apply(cached,'última lectura guardada del Sheet');
+ else apply(EMBED,'copia incluida en la página (14/12/2026)');
+ loadDrive();
+}
+document.getElementById('lockf').addEventListener('submit',async ev=>{
+ ev.preventDefault();const m=document.getElementById('lockmsg');m.textContent='';
+ if(!window.crypto||!crypto.subtle){m.textContent='Este navegador no permite abrir la página. Probá con Chrome, Edge o Firefox actualizados.';return}
+ try{const key=await keyFromPw(document.getElementById('pw').value);const sec=await open(key);
+  if(document.getElementById('rem').checked){try{const raw=await crypto.subtle.exportKey('raw',key);localStorage.setItem(KK,btoa(String.fromCharCode(...new Uint8Array(raw))))}catch(e){}}
+  document.getElementById('pw').value='';start(sec)}
+ catch(e){m.textContent='Clave incorrecta.'}
+});
+document.getElementById('out').addEventListener('click',()=>{try{localStorage.removeItem(KK);localStorage.removeItem('icc27-drive')}catch(e){}location.reload()});
 (async()=>{
- try{const x=JSON.parse(localStorage.getItem('icc27-excel'));if(x&&x.ds)applyData(x.ds,x.label)}catch(e){}
- await loadDrive(false);
+ let k=null;try{k=localStorage.getItem(KK)}catch(e){}
+ if(k&&window.crypto&&crypto.subtle){try{const key=await crypto.subtle.importKey('raw',b64(k),{name:'AES-GCM'},false,['decrypt']);start(await open(key));return}catch(e){try{localStorage.removeItem(KK)}catch(_){}}}
+ document.getElementById('pw').focus();
 })();
 }
 </script>
