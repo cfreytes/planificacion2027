@@ -88,6 +88,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;b
     <span class="note" id="srcline">Cargando datos…</span>
     <button class="pri" id="drv">Actualizar desde Drive</button>
     <button id="pdfall">Exportar todo a PDF</button>
+    <button id="gogantt">Ver cronograma</button>
     <a class="btn" id="gsl" href="#" target="_blank" rel="noopener">Abrir el Sheet</a>
     <button id="out">Salir</button>
   </div>
@@ -176,7 +177,55 @@ footer .wrap{padding:18px 16px}
   <p class="note">Ordenadas por cuadrante y puntaje. Tocá una fila para ver su detalle y su ficha.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Acción</th><th>Eje</th><th>Viab.</th><th>Impacto</th><th>Cuadrante</th><th>Ficha</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
-<footer><div class="wrap">Página de solo lectura: las acciones, los puntajes, los ejes, los pesos y el sentido de cada criterio se editan en el Google Sheet. Cada eje es el promedio ponderado de sus criterios. En los criterios marcados como inversos, un puntaje alto resta (se calcula como 6 menos el puntaje). Los criterios sin puntaje no cuentan en el promedio. El corte de cuadrantes está en 3.</div></footer>
+
+<style>
+#gantt{border-top:1px solid var(--ln);margin-top:28px;padding-top:6px}
+#gantt h2{font-size:22px;margin:8px 0 4px}
+.ghead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.gleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:12px 0 10px;align-items:center}
+.gleg b{font-size:12px;margin-right:2px}
+.gleg span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:26px;height:14px;border-radius:3px}
+.gscroll{overflow-x:auto;border:1px solid var(--ln);border-radius:10px}
+table.gt{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;font-size:13px;table-layout:fixed}
+.gt th{position:sticky;top:0;background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:8px 4px;text-align:center;border:0}
+.gt th.gn{text-align:left;padding-left:12px;width:300px}
+.gt td{padding:0;border-bottom:1px solid var(--soft);border-left:1px solid var(--soft);height:50px;vertical-align:middle;text-align:center;position:relative}
+.gt td.gn{text-align:left;padding:6px 10px 6px 12px;border-left:0;background:var(--bg);position:sticky;left:0;z-index:1;cursor:pointer;line-height:1.25}
+.gt td.gn:hover{background:var(--soft)}
+.gt td.gn b{font-size:12px;margin-right:6px}
+.gt td.gn small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.gt tr.ge td{height:auto;padding:6px 12px;text-align:left;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;border-left:0}
+.gt tr.gon td.gn{box-shadow:inset 4px 0 0 var(--or)}
+.gt td.qz{background:#FAF9F7}
+.gb{display:block;position:absolute;left:-1px;right:-1px;top:calc(50% - 13px);height:20px;font-size:10px;font-weight:800;line-height:20px;letter-spacing:.03em}
+.gb.s0{left:4px;border-top-left-radius:10px;border-bottom-left-radius:10px}
+.gb.s1{right:4px;border-top-right-radius:10px;border-bottom-right-radius:10px}
+.hb{display:flex;gap:2px;justify-content:center;position:absolute;left:0;right:0;bottom:2px}
+.hb button{min-height:0;height:15px;min-width:15px;padding:0 3px;border:0;border-radius:3px;font-size:9.5px;font-weight:800;color:#fff;line-height:15px}
+.hb button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#hpop{position:fixed;z-index:50;max-width:360px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px 16px;font-size:14px}
+#hpop[hidden]{display:none}
+#hpop .k{font-size:12px;font-weight:800;color:#fff;border-radius:5px;padding:2px 8px;display:inline-block}
+#hpop h3{font-size:15px;margin:8px 0 4px;line-height:1.3}
+#hpop p{margin:6px 0;white-space:pre-line}
+#hpop .dt{font-weight:700}
+#hpop .x{position:absolute;top:6px;right:6px;min-height:32px;min-width:32px;padding:0;border:0;font-size:18px;background:none}
+#hpop .acts{display:flex;gap:8px;margin-top:10px}
+#hpop .acts button{min-height:36px;font-size:13px}
+#gnote{margin:8px 0 0}
+</style>
+<section class="wrap" id="gantt" aria-labelledby="gt-h">
+  <div class="ghead"><div>
+    <h2 id="gt-h">Cronograma 2027</h2>
+    <p class="note">Se lee de la hoja Gantt del Sheet. Los hitos habilitadores salen de las fechas límite de pedido de cada ficha. Tocá un hito para ver el pedido, o el nombre de una acción para ver su ficha.</p>
+  </div><button id="pdfgantt">Exportar cronograma a PDF</button></div>
+  <div class="gleg" id="gleg"></div>
+  <div class="gscroll"><table class="gt" id="gt"></table></div>
+  <p class="note" id="gnote"></p>
+</section>
+<div id="hpop" role="dialog" aria-modal="false" hidden></div>
+<footer><div class="wrap">Página de solo lectura: las acciones, los puntajes, los ejes, los pesos, el sentido de cada criterio y el cronograma se editan en el Google Sheet. Cada eje es el promedio ponderado de sus criterios. En los criterios marcados como inversos, un puntaje alto resta (se calcula como 6 menos el puntaje). Los criterios sin puntaje no cuentan en el promedio. El corte de cuadrantes está en 3.</div></footer>
 
 <div id="print"></div>
 <style>
@@ -220,6 +269,20 @@ footer .wrap{padding:18px 16px}
  #print .prog{margin:5px 0 7px;height:4px}
  #print .fh .note{font-size:8.5px;margin:1px 0 0}
  #print .st{font-size:9px}
+ #print .gscroll{overflow:visible;border:0}
+ #print table.gt{min-width:0;font-size:9px}
+ #print .gt th{position:static;font-size:8.5px;padding:4px 2px}
+ #print .gt th.gn{width:380px}
+ #print .gt td{height:26px}
+ #print .gt td.gn{position:static;padding:2px 6px;font-size:8.5px;line-height:1.2}
+ #print .gt tr.ge td{padding:3px 8px;font-size:8.5px}
+ #print .gt td.gn small{font-size:7.5px;margin-top:0}
+ #print .gt tr{break-inside:avoid}
+ #print .gt td{height:24px}
+ #print .gb{top:5px;height:13px;line-height:13px;font-size:7.5px}
+ #print .hb{bottom:1px}
+ #print .hb button{height:11px;min-width:11px;font-size:7px;line-height:11px}
+ #print .gleg{font-size:9px;margin:6px 0}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -235,7 +298,7 @@ const Q=[
  {k:'com',n:'Complementarias',d:'Bajo impacto, alta viabilidad',c:'#6B6B6B'},
  {k:'rev',n:'Revisar o postergar',d:'Bajo impacto, baja viabilidad',c:'#C8384E'}
 ];
-let EJ={},CR=[],ACTS=[],FI={},sel=null,off=[];
+let EJ={},CR=[],ACTS=[],FI={},GA=null,sel=null,off=[];
 const FF=[
  ['lider','Líder Área Core'],
  ['prob','Problema o fricción que resuelve'],['usu','Usuario directo y qué gana'],
@@ -406,11 +469,89 @@ function table(){
  const rows=ACTS.filter(a=>!off.includes(a.e)).sort((a,b)=>qi(a)-qi(b)||((I(b)||0)+(V(b)||0))-((I(a)||0)+(V(a)||0)));
  document.getElementById('tb').innerHTML=rows.map(a=>{const q=quad(a),c=(EJ[a.e]||{c:'#6B6B6B'}).c;return`<tr class="r${a.id===sel?' on':''}" data-id="${esc(a.id)}"><td class="n" style="color:${esc(c)}">${esc(a.id)}</td><td>${esc(a.n)}</td><td>${esc(a.e)}</td><td class="num">${f1(V(a))}</td><td class="num">${f1(I(a))}</td><td style="color:${q?q.c:'#999'};font-weight:700">${q?q.n:'Faltan puntajes'}</td><td><span class="st"><i style="background:${stc(estado(a.id))}"></i>${esc(estado(a.id))}</span></td></tr>`}).join('');
 }
-const all=()=>{draw();qs();detail();table();ficha()};
+
+/* ---- cronograma (hoja Gantt) ---- */
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const AR=[
+ {k:'E',n:'Estudios estratégicos',c:'#3E8E41',req:'eer',fe:'eef'},
+ {k:'A',n:'Administración y Compras',c:'#B97A00',req:'acr',fe:'acf'},
+ {k:'L',n:'Legales',c:'#C2453A',req:'lgr',fe:'lgf'},
+ {k:'C',n:'Comunicación y RRII',c:'#7B5CC4',req:'crr',fe:'crf'}];
+const ST={P:{n:'Preparación',a:.16},MVP:{n:'Piloto (MVP)',a:.5},E:{n:'Ejecución',a:.3},OK:{n:'Entregable o meta cumplida',a:1}};
+function mesDe(t){const s=String(t??'').trim();if(!s)return null;
+ let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){const n=+m[2];return n>=1&&n<=12?n-1:null}
+ m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return +m[2]-1;
+ const v=num(s);if(v!=null&&v>30000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCMonth()}
+ return null}
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+function gRows(){
+ if(!GA)return[];
+ return GA.map(g=>{const a=ACTS.find(x=>x.id===g.id);const e=(a&&a.e)||g.e||'Sin eje';
+  const st=g.m.map(c=>{const t=c.toUpperCase().split(/[\s,;]+/).filter(Boolean);return t.find(x=>ST[x])||''});
+  const hab=MES.map(()=>[]);
+  const f=FI[g.id]||{};
+  for(const ar of AR){const mi=mesDe(f[ar.fe]);if(mi!=null)hab[mi].push({ar,req:f[ar.req]||'',fe:f[ar.fe]||'',auto:true})}
+  g.m.forEach((c,i)=>{for(const t of c.toUpperCase().split(/[\s,;]+/)){const mm=t.match(/^H-([EALC](?:\/[EALC])*)$/);if(mm)for(const k of mm[1].split('/')){const ar=AR.find(x=>x.k===k);if(ar&&!hab[i].some(h=>h.ar===ar))hab[i].push({ar,req:'',fe:'',auto:false})}}});
+  return{...g,n:(a&&a.n)||g.n,e,st,hab}})}
+function ganttHTML(forPrint){
+ const rows=gRows().filter(r=>forPrint||!off.includes(r.e));
+ const q=i=>Math.floor(i/3)%2?' qz':'';
+ let h=`<thead><tr><th class="gn">Acción</th>${MES.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+ let last=null;
+ for(const r of rows){
+  const c=(EJ[r.e]||{c:'#6B6B6B'}).c;
+  if(r.e!==last){last=r.e;h+=`<tr class="ge"><td colspan="13" style="background:${hexA(c,.12)};color:${esc(c)};box-shadow:inset 4px 0 0 ${esc(c)}">${esc(r.e)}</td></tr>`}
+  h+=`<tr class="${r.id===sel?'gon':''}" data-id="${esc(r.id)}"><td class="gn" data-id="${esc(r.id)}" title="${esc(r.hito)}"><b style="color:${esc(c)}">${esc(r.id)}</b>${esc(r.n)}${r.hito?`<small>${esc(r.hito)}</small>`:''}</td>`;
+  r.st.forEach((s,i)=>{
+   const pv=i>0&&r.st[i-1],nx=i<11&&r.st[i+1];
+   let bar='';
+   if(s){const S=ST[s],bg=s==='OK'?c:hexA(c,S.a),fg=s==='OK'?'#fff':(S.a>=.5?'#fff':'#1D1D1B');
+    const cls='gb'+(pv?'':' s0')+(nx?'':' s1');
+    const lbl=s==='E'?'':s;
+    bar=`<span class="${cls}" style="background:${bg};color:${fg}" title="${esc(MES[i]+': '+S.n)}">${lbl}</span>`}
+   const hb=r.hab[i].length?`<span class="hb">${r.hab[i].map((x,j)=>`<button type="button" class="hbt" data-id="${esc(r.id)}" data-m="${i}" data-j="${j}" style="background:${x.ar.c}" aria-label="${esc('Hito habilitador de '+x.ar.n+', '+MESL[i])}">${x.ar.k}</button>`).join('')}</span>`:'';
+   h+=`<td class="${(r.hab[i].length?'hh':'')+q(i)}">${bar}${hb}</td>`});
+  h+='</tr>'}
+ return h+'</tbody>'}
+function legHTML(){
+ const c='#5E5E5B';
+ return `<span><b>Estado</b></span>`+Object.entries(ST).map(([k,s])=>`<span><i class="sw" style="background:${k==='OK'?c:hexA(c,s.a)}"></i>${k==='E'?'':k+' · '}${s.n}</span>`).join('')+
+ `<span style="margin-left:10px"><b>Hitos habilitadores</b></span>`+AR.map(a=>`<span><i class="sw" style="background:${a.c};width:15px;height:15px"></i>${a.k} · ${a.n}</span>`).join('')}
+function gantt(){
+ const t=document.getElementById('gt'),n=document.getElementById('gnote');
+ document.getElementById('gleg').innerHTML=legHTML();
+ if(!GA){t.innerHTML='';n.textContent='El cronograma se lee de la hoja Gantt del Sheet. Tocá «Actualizar desde Drive» para cargarlo.';return}
+ t.innerHTML=ganttHTML(false);
+ const sinId=GA.filter(g=>!ACTS.some(a=>a.id===g.id)).map(g=>g.id);
+ n.textContent=sinId.length?'En la hoja Gantt hay IDs que no están en Acciones (o tienen «No» en Incluir): '+sinId.join(', ')+'.':'';
+}
+const pop=document.getElementById('hpop');
+function hidePop(){pop.hidden=true}
+function showPop(btn){
+ const r=gRows().find(x=>x.id===btn.dataset.id);if(!r)return;const m=+btn.dataset.m,x=r.hab[m][+btn.dataset.j];if(!x)return;
+ pop.innerHTML=`<button class="x" aria-label="Cerrar">×</button><span class="k" style="background:${x.ar.c}">${esc(x.ar.n)}</span>
+ <h3>${esc(r.id)} · ${esc(r.n)}</h3>
+ ${x.fe?`<p class="dt">Fecha límite de pedido: ${esc(x.fe)}</p>`:`<p class="dt">Mes: ${MESL[m]}</p>`}
+ <p>${x.req?esc(x.req):'<span class="em">'+(x.auto?'Sin requerimiento cargado en la ficha.':'Hito cargado a mano en la hoja Gantt.')+'</span>'}</p>
+ ${lleva(r.id)?'<div class="acts"><button class="pri" id="popf">Ver ficha</button></div>':''}`;
+ pop.hidden=false;
+ const b=btn.getBoundingClientRect(),pw=Math.min(360,innerWidth-16);pop.style.width=pw+'px';
+ let left=Math.min(Math.max(8,b.left+b.width/2-pw/2),innerWidth-pw-8),top=b.bottom+8;
+ const ph=pop.offsetHeight;if(top+ph>innerHeight-8)top=Math.max(8,b.top-ph-8);
+ pop.style.left=left+'px';pop.style.top=top+'px';pop.dataset.id=r.id;pop.querySelector('.x').focus();
+}
+function pdfGantt(){
+ if(!GA){warn('Primero cargá el cronograma desde Drive.');return}
+ const s=document.createElement('style');s.id='pgsz';s.textContent='@page{size:A3 landscape;margin:10mm}';document.body.appendChild(s);
+ const clean=()=>{s.remove();removeEventListener('afterprint',clean)};addEventListener('afterprint',clean);
+ printOut(`<section class="pg">${pHead('Cronograma 2027')}<h1>Cronograma 2027</h1><p class="note">Iniciativa Clusters Córdoba. Los hitos habilitadores salen de las fechas límite de pedido de cada ficha.</p><div class="gleg">${legHTML()}</div><div class="gscroll"><table class="gt">${ganttHTML(true)}</table></div></section>`,'Cronograma 2027 - Iniciativa Clusters');
+}
+const all=()=>{draw();qs();detail();table();ficha();gantt()};
 function apply(ds,label){
  EJ={};for(const[n,c]of ds.ejes)EJ[n]={n,c};
  for(const a of ds.acts)if(!EJ[a.e])EJ[a.e]={n:a.e,c:PAL[Object.keys(EJ).length%PAL.length]};
- CR=ds.crit;ACTS=ds.acts;FI=ds.fichas||{};off=off.filter(k=>EJ[k]);
+ CR=ds.crit;ACTS=ds.acts;FI=ds.fichas||{};GA=ds.gantt||null;off=off.filter(k=>EJ[k]);
  if(!ACTS.find(a=>a.id===sel))sel=ACTS[0]?.id;
  document.getElementById('srcline').textContent='Datos: '+label+' · '+ACTS.length+' acciones.';
  header();filters();all();
@@ -445,7 +586,13 @@ function parse(sh){
  const fichas={},F=sh('fichas');
  if(F){const fi=F.findIndex(r=>nz(r[0])==='id');if(fi>=0){const fh=F[fi].map(nz);const ix=FF.map(([k,h])=>[k,fh.indexOf(nz(h))]);
   for(const r of F.slice(fi+1)){const id=String(r[0]??'').trim();if(!id)continue;const o={};for(const[k,j]of ix)if(j>=0)o[k]=String(r[j]??'').trim();fichas[id]=o}}}
- return {ejes,crit,acts,miss,fichas};
+ let gantt=null;const GT=sh('gantt');
+ if(GT){const gi=GT.findIndex(r=>nz(r[0])==='id');if(gi>=0){const gh=GT[gi].map(nz),gc=h=>gh.indexOf(nz(h));
+  const mi=MES.map(m=>gc(m));gantt=[];
+  for(const r of GT.slice(gi+1)){const id=String(r[0]??'').trim();if(!id)continue;
+   const g=k=>{const j=gc(k);return j>=0?String(r[j]??'').trim():''};
+   gantt.push({id,n:g('Acción'),e:g('Eje'),lid:g('Líder Core'),sop:g('Soporte transversal'),par:g('Partner externo'),hito:g('Hito / Entregable clave'),m:mi.map(j=>j>=0?String(r[j]??'').trim():'')})}}}
+ return {ejes,crit,acts,miss,fichas,gantt};
 }
 const fromBook=wb=>parse(n=>{const k=wb.SheetNames.find(x=>nz(x)===n);return k?XLSX.utils.sheet_to_json(wb.Sheets[k],{header:1,defval:'',raw:false}):null});
 async function fromDrive(){
@@ -454,9 +601,9 @@ async function fromDrive(){
  const get=async n=>{const r=await fetch(GS+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(n)+'&t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
   const wb=XLSX.read(t,{type:'string',raw:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})};
- const [A,E,P,F]=await Promise.all(['Acciones','Ejes','Pesos','Fichas'].map(n=>get(n).catch(()=>null)));
+ const [A,E,P,F,GT]=await Promise.all(['Acciones','Ejes','Pesos','Fichas','Gantt'].map(n=>get(n).catch(()=>null)));
  if(!A)throw new Error('sin acceso');
- return parse(n=>({acciones:A,ejes:E,pesos:P,fichas:F})[n]||null);
+ return parse(n=>({acciones:A,ejes:E,pesos:P,fichas:F,gantt:GT})[n]||null);
 }
 const warn=t=>document.getElementById('warn').textContent=t;
 const hhmm=()=>new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
@@ -473,9 +620,19 @@ async function loadDrive(){
 svg.addEventListener('click',ev=>{const t=ev.target.closest('.lid')||ev.target.closest('.dot');if(t){sel=t.dataset.id;all()}});
 svg.addEventListener('keydown',ev=>{const d=ev.target.closest('.dot');if(d&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();sel=d.dataset.id;all()}});
 document.getElementById('tb').addEventListener('click',ev=>{const r=ev.target.closest('tr');if(r){sel=r.dataset.id;all();if(innerWidth<=860)document.getElementById('ed').scrollIntoView({behavior:'smooth'})}});
-document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;off=off.includes(k)?off.filter(x=>x!==k):[...off,k];b.setAttribute('aria-pressed',!off.includes(k));draw();qs();table()});
+document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;off=off.includes(k)?off.filter(x=>x!==k):[...off,k];b.setAttribute('aria-pressed',!off.includes(k));draw();qs();table();gantt()});
 document.getElementById('drv').addEventListener('click',loadDrive);
 document.getElementById('pdfall').addEventListener('click',pdfAll);
+document.getElementById('pdfgantt').addEventListener('click',pdfGantt);
+document.getElementById('gogantt').addEventListener('click',()=>document.getElementById('gantt').scrollIntoView({behavior:'smooth'}));
+document.getElementById('gt').addEventListener('click',ev=>{
+ const hb=ev.target.closest('.hbt');if(hb){ev.stopPropagation();showPop(hb);return}
+ const n=ev.target.closest('td.gn');if(n){sel=n.dataset.id;all();const f=document.getElementById('ficha');(f.hidden?document.getElementById('ed'):f).scrollIntoView({behavior:'smooth'})}});
+pop.addEventListener('click',ev=>{if(ev.target.closest('.x'))hidePop();else if(ev.target.id==='popf'){sel=pop.dataset.id;hidePop();all();document.getElementById('ficha').scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('click',ev=>{if(!pop.hidden&&!pop.contains(ev.target)&&!ev.target.closest('.hbt'))hidePop()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hidePop()});
+addEventListener('scroll',()=>{if(!pop.hidden)hidePop()},{passive:true});
+document.querySelector('.gscroll').addEventListener('scroll',hidePop,{passive:true});
 document.getElementById('fbody').addEventListener('click',ev=>{if(ev.target.id==='pdf1')pdfOne()});
 document.getElementById('ed').addEventListener('click',ev=>{if(ev.target.id==='gof')document.getElementById('ficha').scrollIntoView({behavior:'smooth'})});
 const ro=new ResizeObserver(draw);ro.observe(svg);
