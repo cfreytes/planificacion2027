@@ -179,46 +179,45 @@ footer .wrap{padding:18px 16px}
 </div>
 
 <style>
-#gantt{border-top:1px solid var(--ln);margin-top:28px;padding-top:6px}
+#gantt{border-top:1px solid var(--ln);margin:28px auto 0;padding:6px 16px 0;max-width:1640px}
 #gantt h2{font-size:22px;margin:8px 0 4px}
 .ghead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
 .gleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:12px 0 10px;align-items:center}
-.gleg b{font-size:12px;margin-right:2px}
+.gleg b{font-size:12px}
 .gleg span{display:inline-flex;align-items:center;gap:6px}
-.sw{display:inline-block;width:26px;height:14px;border-radius:3px}
-.gscroll{overflow-x:auto;border:1px solid var(--ln);border-radius:10px}
-table.gt{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;font-size:13px;table-layout:fixed}
-.gt th{position:sticky;top:0;background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:8px 4px;text-align:center;border:0}
-.gt th.gn{text-align:left;padding-left:12px;width:300px}
-.gt td{padding:0;border-bottom:1px solid var(--soft);border-left:1px solid var(--soft);height:50px;vertical-align:middle;text-align:center;position:relative}
-.gt td.gn{text-align:left;padding:6px 10px 6px 12px;border-left:0;background:var(--bg);position:sticky;left:0;z-index:1;cursor:pointer;line-height:1.25}
-.gt td.gn:hover{background:var(--soft)}
-.gt td.gn b{font-size:12px;margin-right:6px}
-.gt td.gn small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
-.gt tr.ge td{height:auto;padding:6px 12px;text-align:left;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;border-left:0}
-.gt tr.gon td.gn{box-shadow:inset 4px 0 0 var(--or)}
-.gt td.qz{background:#FAF9F7}
-.gb{display:block;position:absolute;left:-1px;right:-1px;top:calc(50% - 13px);height:20px;font-size:10px;font-weight:800;line-height:20px;letter-spacing:.03em}
-.gb.s0{left:4px;border-top-left-radius:10px;border-bottom-left-radius:10px}
-.gb.s1{right:4px;border-top-right-radius:10px;border-bottom-right-radius:10px}
-.hb{display:flex;gap:2px;justify-content:center;position:absolute;left:0;right:0;bottom:2px}
-.hb button{min-height:0;height:15px;min-width:15px;padding:0 3px;border:0;border-radius:3px;font-size:9.5px;font-weight:800;color:#fff;line-height:15px}
-.hb button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-#hpop{position:fixed;z-index:50;max-width:360px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:14px 16px;font-size:14px}
+.sw{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:20px;border-radius:3px;font-size:10px;font-weight:800;color:#122B49;padding:0 4px;border:1px solid #C9D3DE}
+.gscroll{overflow-x:auto;border:1px solid #C9D3DE;border-radius:8px}
+table.gt{border-collapse:separate;border-spacing:0;width:100%;min-width:1200px;font-size:12px;table-layout:fixed;color:#232830}
+.gt th{background:#E1EBF4;color:#122B49;font-size:11px;font-weight:700;padding:6px 4px;border-bottom:1px solid #C9D3DE;border-right:1px solid #C9D3DE;text-align:left;vertical-align:middle;line-height:1.2}
+.gt thead tr.q th{background:#122B49;color:#fff;text-align:center;font-size:11px}
+.gt th.m{text-align:center}
+.gt td{border-bottom:1px solid #DCE3EA;border-right:1px solid #DCE3EA;padding:5px 6px;vertical-align:middle;line-height:1.25;background:#fff}
+.gt tbody tr:nth-child(even) td{background:#F7FAFC}
+.gt td.id{font-weight:700;white-space:nowrap}
+.gt td.pr{font-weight:700;cursor:pointer}
+.gt td.pr:hover{text-decoration:underline}
+.gt td.c{padding:2px;text-align:center}
+.gt tr.ge td{background:#fff!important;padding:5px 8px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.gt tr.gon td.id{box-shadow:inset 4px 0 0 var(--or)}
+.cd{font-style:normal;display:flex;align-items:center;justify-content:center;height:26px;border-radius:3px;font-size:10px;font-weight:800;color:#122B49;white-space:nowrap;overflow:hidden}
+.cd.sm{font-size:8.5px;letter-spacing:-.02em}
+button.cd{width:100%;min-height:0;padding:0;border:0;cursor:pointer}
+button.cd:hover{outline:2px solid #122B49;outline-offset:-2px}
+#hpop{position:fixed;z-index:50;width:300px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;font-size:13px}
 #hpop[hidden]{display:none}
-#hpop .k{font-size:12px;font-weight:800;color:#fff;border-radius:5px;padding:2px 8px;display:inline-block}
-#hpop h3{font-size:15px;margin:8px 0 4px;line-height:1.3}
-#hpop p{margin:6px 0;white-space:pre-line}
-#hpop .dt{font-weight:700}
-#hpop .x{position:absolute;top:6px;right:6px;min-height:32px;min-width:32px;padding:0;border:0;font-size:18px;background:none}
-#hpop .acts{display:flex;gap:8px;margin-top:10px}
-#hpop .acts button{min-height:36px;font-size:13px}
+#hpop .ht{font-size:12px;color:var(--mut);margin:0 26px 6px 0}
+#hpop .hl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:start;padding:5px 0;border-top:1px solid var(--soft)}
+#hpop .hl .cd{width:40px;height:20px;font-size:9.5px}
+#hpop .hl b{font-size:13px}
+#hpop .hl span{grid-column:2;color:var(--mut);font-size:12px;line-height:1.35}
+#hpop .x{position:absolute;top:4px;right:4px;min-height:30px;min-width:30px;padding:0;border:0;font-size:18px;background:none}
+#hpop .vf{margin-top:6px;min-height:34px;font-size:13px;padding:0 12px}
 #gnote{margin:8px 0 0}
 </style>
-<section class="wrap" id="gantt" aria-labelledby="gt-h">
+<section id="gantt" aria-labelledby="gt-h">
   <div class="ghead"><div>
     <h2 id="gt-h">Cronograma 2027</h2>
-    <p class="note">Se lee de la hoja Gantt del Sheet. Los hitos habilitadores salen de las fechas límite de pedido de cada ficha. Tocá un hito para ver el pedido, o el nombre de una acción para ver su ficha.</p>
+    <p class="note">Se lee de la hoja Gantt del Sheet. Tocá un hito habilitador para ver qué se pide, o el nombre de una acción para ver su ficha.</p>
   </div><button id="pdfgantt">Exportar cronograma a PDF</button></div>
   <div class="gleg" id="gleg"></div>
   <div class="gscroll"><table class="gt" id="gt"></table></div>
@@ -270,19 +269,16 @@ table.gt{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px;f
  #print .fh .note{font-size:8.5px;margin:1px 0 0}
  #print .st{font-size:9px}
  #print .gscroll{overflow:visible;border:0}
- #print table.gt{min-width:0;font-size:9px}
- #print .gt th{position:static;font-size:8.5px;padding:4px 2px}
- #print .gt th.gn{width:380px}
- #print .gt td{height:26px}
- #print .gt td.gn{position:static;padding:2px 6px;font-size:8.5px;line-height:1.2}
- #print .gt tr.ge td{padding:3px 8px;font-size:8.5px}
- #print .gt td.gn small{font-size:7.5px;margin-top:0}
+ #print table.gt{min-width:0;font-size:8px}
+ #print .gt th{font-size:7.5px;padding:3px 3px}
+ #print .gt td{padding:2px 4px;line-height:1.15}
+ #print .gt td.c{padding:1px}
  #print .gt tr{break-inside:avoid}
- #print .gt td{height:24px}
- #print .gb{top:5px;height:13px;line-height:13px;font-size:7.5px}
- #print .hb{bottom:1px}
- #print .hb button{height:11px;min-width:11px;font-size:7px;line-height:11px}
- #print .gleg{font-size:9px;margin:6px 0}
+ #print .cd{height:15px;font-size:7px}
+ #print .cd.sm{font-size:6px}
+ #print .gt tr.ge td{padding:2px 6px;font-size:7.5px}
+ #print .gleg{font-size:8.5px;margin:4px 0 6px}
+ #print .sw{height:14px;font-size:7px;min-width:26px}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -474,78 +470,78 @@ function table(){
 const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const AR=[
- {k:'E',n:'Estudios estratégicos',c:'#3E8E41',req:'eer',fe:'eef'},
- {k:'A',n:'Administración y Compras',c:'#B97A00',req:'acr',fe:'acf'},
- {k:'L',n:'Legales',c:'#C2453A',req:'lgr',fe:'lgf'},
- {k:'C',n:'Comunicación y RRII',c:'#7B5CC4',req:'crr',fe:'crf'}];
-const ST={P:{n:'Preparación',a:.16},MVP:{n:'Piloto (MVP)',a:.5},E:{n:'Ejecución',a:.3},OK:{n:'Entregable o meta cumplida',a:1}};
+ {k:'E',n:'Estudios',c:'#B9DDB2',req:'eer',fe:'eef'},
+ {k:'A',n:'Admin y Compras',c:'#FBE19A',req:'acr',fe:'acf'},
+ {k:'L',n:'Legales',c:'#F5B7A8',req:'lgr',fe:'lgf'},
+ {k:'C',n:'Comunicación',c:'#D2C2EE',req:'crr',fe:'crf'}];
+const CS={P:{n:'Preparación / articulación',b:'#E3EAF2',f:'#122B49'},MVP:{n:'Piloto ágil',b:'#B7CCE6',f:'#122B49'},E:{n:'Ejecución / escala',b:'#D3DFEC',f:'#122B49'},OK:{n:'Entregable / meta cerrada',b:'#122B49',f:'#fff'}};
 function mesDe(t){const s=String(t??'').trim();if(!s)return null;
  let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){const n=+m[2];return n>=1&&n<=12?n-1:null}
  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return +m[2]-1;
  const v=num(s);if(v!=null&&v>30000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCMonth()}
  return null}
-const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const hAreas=c=>{const m=String(c).toUpperCase().replace(/\s/g,'').match(/^H-?([EALC](?:\/?[EALC])*)$/);return m?[...new Set(m[1].replace(/\//g,'').split(''))].map(k=>AR.find(a=>a.k===k)):null};
+function cellBg(as){if(as.length===1)return as[0].c;const n=as.length;return'linear-gradient(90deg,'+as.map((a,i)=>`${a.c} ${i/n*100}%,${a.c} ${(i+1)/n*100}%`).join(',')+')'}
 function gRows(){
  if(!GA)return[];
- return GA.map(g=>{const a=ACTS.find(x=>x.id===g.id);const e=(a&&a.e)||g.e||'Sin eje';
-  const st=g.m.map(c=>{const t=c.toUpperCase().split(/[\s,;]+/).filter(Boolean);return t.find(x=>ST[x])||''});
-  const hab=MES.map(()=>[]);
-  const f=FI[g.id]||{};
-  for(const ar of AR){const mi=mesDe(f[ar.fe]);if(mi!=null)hab[mi].push({ar,req:f[ar.req]||'',fe:f[ar.fe]||'',auto:true})}
-  g.m.forEach((c,i)=>{for(const t of c.toUpperCase().split(/[\s,;]+/)){const mm=t.match(/^H-([EALC](?:\/[EALC])*)$/);if(mm)for(const k of mm[1].split('/')){const ar=AR.find(x=>x.k===k);if(ar&&!hab[i].some(h=>h.ar===ar))hab[i].push({ar,req:'',fe:'',auto:false})}}});
-  return{...g,n:(a&&a.n)||g.n,e,st,hab}})}
+ return GA.map(g=>{const a=ACTS.find(x=>x.id===g.id);return{...g,n:(a&&a.n)||g.n,e:(a&&a.e)||g.e||'Sin eje'}})}
+function codeHTML(r,i,btn){
+ const c=String(r.m[i]||'').trim();if(!c)return'';
+ const as=hAreas(c);
+ if(as)return btn?`<button type="button" class="cd hbt${c.length>5?' sm':''}" data-id="${esc(r.id)}" data-m="${i}" style="background:${cellBg(as)}" aria-label="${esc('Hito habilitador, '+as.map(a=>a.n).join(' y ')+', '+MESL[i])}">${esc(c.toUpperCase())}</button>`:`<span class="cd${c.length>5?' sm':''}" style="background:${cellBg(as)}">${esc(c.toUpperCase())}</span>`;
+ const k=c.toUpperCase(),s=CS[k]||{b:'#EEE',f:'#122B49'};
+ return`<span class="cd" style="background:${s.b};color:${s.f}" title="${esc(MESL[i]+': '+(s.n||c))}">${esc(c)}</span>`}
 function ganttHTML(forPrint){
  const rows=gRows().filter(r=>forPrint||!off.includes(r.e));
- const q=i=>Math.floor(i/3)%2?' qz':'';
- let h=`<thead><tr><th class="gn">Acción</th>${MES.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+ const Qs=['Q1 2027 (MVP y arranque)','Q2 2027 (tracción y escala)','Q3 2027 (consolidación)','Q4 2027 (cierre e impacto)'];
+ let h=`<colgroup><col style="width:36px"><col style="width:205px"><col style="width:50px"><col style="width:104px"><col style="width:135px"><col style="width:165px">${MES.map(()=>'<col style="width:44px">').join('')}</colgroup>
+ <thead><tr class="q"><th colspan="6">Identificación de la iniciativa y responsables</th>${Qs.map(q=>`<th colspan="3">${q}</th>`).join('')}</tr>
+ <tr><th>ID</th><th>Programa / iniciativa 2027</th><th>Líder core</th><th>Soporte transversal</th><th>Partner externo</th><th>Hito / entregable clave</th>${MES.map(m=>`<th class="m">${m}</th>`).join('')}</tr></thead><tbody>`;
  let last=null;
  for(const r of rows){
   const c=(EJ[r.e]||{c:'#6B6B6B'}).c;
-  if(r.e!==last){last=r.e;h+=`<tr class="ge"><td colspan="13" style="background:${hexA(c,.12)};color:${esc(c)};box-shadow:inset 4px 0 0 ${esc(c)}">${esc(r.e)}</td></tr>`}
-  h+=`<tr class="${r.id===sel?'gon':''}" data-id="${esc(r.id)}"><td class="gn" data-id="${esc(r.id)}" title="${esc(r.hito)}"><b style="color:${esc(c)}">${esc(r.id)}</b>${esc(r.n)}${r.hito?`<small>${esc(r.hito)}</small>`:''}</td>`;
-  r.st.forEach((s,i)=>{
-   const pv=i>0&&r.st[i-1],nx=i<11&&r.st[i+1];
-   let bar='';
-   if(s){const S=ST[s],bg=s==='OK'?c:hexA(c,S.a),fg=s==='OK'?'#fff':(S.a>=.5?'#fff':'#1D1D1B');
-    const cls='gb'+(pv?'':' s0')+(nx?'':' s1');
-    const lbl=s==='E'?'':s;
-    bar=`<span class="${cls}" style="background:${bg};color:${fg}" title="${esc(MES[i]+': '+S.n)}">${lbl}</span>`}
-   const hb=r.hab[i].length?`<span class="hb">${r.hab[i].map((x,j)=>`<button type="button" class="hbt" data-id="${esc(r.id)}" data-m="${i}" data-j="${j}" style="background:${x.ar.c}" aria-label="${esc('Hito habilitador de '+x.ar.n+', '+MESL[i])}">${x.ar.k}</button>`).join('')}</span>`:'';
-   h+=`<td class="${(r.hab[i].length?'hh':'')+q(i)}">${bar}${hb}</td>`});
-  h+='</tr>'}
+  if(r.e!==last){last=r.e;h+=`<tr class="ge"><td colspan="18" style="color:${esc(c)};box-shadow:inset 4px 0 0 ${esc(c)}">${esc(r.e)}</td></tr>`}
+  h+=`<tr class="${r.id===sel?'gon':''}"><td class="id" style="color:${esc(c)}">${esc(r.id)}</td><td class="pr" data-id="${esc(r.id)}">${esc(r.n)}</td><td>${esc(r.lid)}</td><td>${esc(r.sop)}</td><td>${esc(r.par)}</td><td>${esc(r.hito)}</td>`+
+   MES.map((_,i)=>`<td class="c">${codeHTML(r,i,!forPrint)}</td>`).join('')+'</tr>'}
  return h+'</tbody>'}
 function legHTML(){
- const c='#5E5E5B';
- return `<span><b>Estado</b></span>`+Object.entries(ST).map(([k,s])=>`<span><i class="sw" style="background:${k==='OK'?c:hexA(c,s.a)}"></i>${k==='E'?'':k+' · '}${s.n}</span>`).join('')+
- `<span style="margin-left:10px"><b>Hitos habilitadores</b></span>`+AR.map(a=>`<span><i class="sw" style="background:${a.c};width:15px;height:15px"></i>${a.k} · ${a.n}</span>`).join('')}
+ return `<b>Códigos</b>`+Object.entries(CS).map(([k,s])=>`<span><i class="sw" style="background:${s.b};color:${s.f}">${k}</i>${s.n}</span>`).join('')+
+ `<b style="margin-left:8px">Hitos habilitadores</b>`+AR.map(a=>`<span><i class="sw" style="background:${a.c}">H-${a.k}</i>${a.n}</span>`).join('')}
+function mismatches(){
+ const out=[];
+ for(const r of gRows()){const f=FI[r.id];if(!f)continue;
+  for(const a of AR){const mi=mesDe(f[a.fe]);if(mi==null)continue;const as=hAreas(r.m[mi]||'');if(!as||!as.includes(a))out.push(`${r.id} (H-${a.k} en ${MES[mi]})`)}}
+ return out}
 function gantt(){
  const t=document.getElementById('gt'),n=document.getElementById('gnote');
  document.getElementById('gleg').innerHTML=legHTML();
  if(!GA){t.innerHTML='';n.textContent='El cronograma se lee de la hoja Gantt del Sheet. Tocá «Actualizar desde Drive» para cargarlo.';return}
  t.innerHTML=ganttHTML(false);
+ const msg=[];
  const sinId=GA.filter(g=>!ACTS.some(a=>a.id===g.id)).map(g=>g.id);
- n.textContent=sinId.length?'En la hoja Gantt hay IDs que no están en Acciones (o tienen «No» en Incluir): '+sinId.join(', ')+'.':'';
+ if(sinId.length)msg.push('IDs del Gantt que no están en Acciones: '+sinId.join(', ')+'.');
+ const mm=mismatches();if(mm.length)msg.push('Fechas de pedido de las fichas sin su H en el Gantt: '+mm.join(', ')+'.');
+ n.textContent=msg.join(' ');
 }
 const pop=document.getElementById('hpop');
 function hidePop(){pop.hidden=true}
+const corto=t=>{t=String(t||'').replace(/\s+/g,' ').trim();const p=t.split(/(?<=\.)\s/)[0];return p.length>75?p.slice(0,72).replace(/\s\S*$/,'')+'…':p};
 function showPop(btn){
- const r=gRows().find(x=>x.id===btn.dataset.id);if(!r)return;const m=+btn.dataset.m,x=r.hab[m][+btn.dataset.j];if(!x)return;
- pop.innerHTML=`<button class="x" aria-label="Cerrar">×</button><span class="k" style="background:${x.ar.c}">${esc(x.ar.n)}</span>
- <h3>${esc(r.id)} · ${esc(r.n)}</h3>
- ${x.fe?`<p class="dt">Fecha límite de pedido: ${esc(x.fe)}</p>`:`<p class="dt">Mes: ${MESL[m]}</p>`}
- <p>${x.req?esc(x.req):'<span class="em">'+(x.auto?'Sin requerimiento cargado en la ficha.':'Hito cargado a mano en la hoja Gantt.')+'</span>'}</p>
- ${lleva(r.id)?'<div class="acts"><button class="pri" id="popf">Ver ficha</button></div>':''}`;
+ const r=gRows().find(x=>x.id===btn.dataset.id);if(!r)return;const m=+btn.dataset.m,as=hAreas(r.m[m])||[],f=FI[r.id]||{};
+ pop.innerHTML=`<button class="x" aria-label="Cerrar">×</button><p class="ht">${esc(r.id)} · ${MES[m]}</p>`+
+  as.map(a=>{const fe=String(f[a.fe]||'').trim(),rq=corto(f[a.req]);return`<div class="hl"><i class="cd" style="background:${a.c}">H-${a.k}</i><b>${esc(a.n)}${fe?' · '+esc(fe.replace(/\/20(\d\d)$/,'')):''}</b>${rq?`<span>${esc(rq)}</span>`:''}</div>`}).join('')+
+  (lleva(r.id)?'<button class="pri vf" id="popf">Ver ficha</button>':'');
  pop.hidden=false;
- const b=btn.getBoundingClientRect(),pw=Math.min(360,innerWidth-16);pop.style.width=pw+'px';
- let left=Math.min(Math.max(8,b.left+b.width/2-pw/2),innerWidth-pw-8),top=b.bottom+8;
- const ph=pop.offsetHeight;if(top+ph>innerHeight-8)top=Math.max(8,b.top-ph-8);
- pop.style.left=left+'px';pop.style.top=top+'px';pop.dataset.id=r.id;pop.querySelector('.x').focus();
+ const b=btn.getBoundingClientRect(),pw=300;
+ let left=Math.min(Math.max(8,b.left+b.width/2-pw/2),innerWidth-pw-8),top=b.bottom+6;
+ const ph=pop.offsetHeight;if(top+ph>innerHeight-8)top=Math.max(8,b.top-ph-6);
+ pop.style.left=left+'px';pop.style.top=top+'px';pop.dataset.id=r.id;
 }
 function pdfGantt(){
  if(!GA){warn('Primero cargá el cronograma desde Drive.');return}
- const s=document.createElement('style');s.id='pgsz';s.textContent='@page{size:A3 landscape;margin:10mm}';document.body.appendChild(s);
+ const s=document.createElement('style');s.id='pgsz';s.textContent='@page{size:A3 landscape;margin:8mm}';document.body.appendChild(s);
  const clean=()=>{s.remove();removeEventListener('afterprint',clean)};addEventListener('afterprint',clean);
- printOut(`<section class="pg">${pHead('Cronograma 2027')}<h1>Cronograma 2027</h1><p class="note">Iniciativa Clusters Córdoba. Los hitos habilitadores salen de las fechas límite de pedido de cada ficha.</p><div class="gleg">${legHTML()}</div><div class="gscroll"><table class="gt">${ganttHTML(true)}</table></div></section>`,'Cronograma 2027 - Iniciativa Clusters');
+ printOut(`<section class="pg">${pHead('Cronograma 2027')}<h1>Córdoba Acelera · Gantt macro y ruta crítica 2027</h1><p class="note">Iniciativa Clusters Córdoba. Sincronización de hitos del programa con hitos habilitadores de Estudios estratégicos, Compras, Legales y Comunicación.</p><div class="gleg">${legHTML()}</div><div class="gscroll"><table class="gt">${ganttHTML(true)}</table></div></section>`,'Gantt 2027 - Iniciativa Clusters');
 }
 const all=()=>{draw();qs();detail();table();ficha();gantt()};
 function apply(ds,label){
@@ -627,11 +623,12 @@ document.getElementById('pdfgantt').addEventListener('click',pdfGantt);
 document.getElementById('gogantt').addEventListener('click',()=>document.getElementById('gantt').scrollIntoView({behavior:'smooth'}));
 document.getElementById('gt').addEventListener('click',ev=>{
  const hb=ev.target.closest('.hbt');if(hb){ev.stopPropagation();showPop(hb);return}
- const n=ev.target.closest('td.gn');if(n){sel=n.dataset.id;all();const f=document.getElementById('ficha');(f.hidden?document.getElementById('ed'):f).scrollIntoView({behavior:'smooth'})}});
+ const n=ev.target.closest('td.pr');if(n){sel=n.dataset.id;all();const f=document.getElementById('ficha');(f.hidden?document.getElementById('ed'):f).scrollIntoView({behavior:'smooth'})}});
 pop.addEventListener('click',ev=>{if(ev.target.closest('.x'))hidePop();else if(ev.target.id==='popf'){sel=pop.dataset.id;hidePop();all();document.getElementById('ficha').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',ev=>{if(!pop.hidden&&!pop.contains(ev.target)&&!ev.target.closest('.hbt'))hidePop()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hidePop()});
 addEventListener('scroll',()=>{if(!pop.hidden)hidePop()},{passive:true});
+addEventListener('resize',hidePop);
 document.querySelector('.gscroll').addEventListener('scroll',hidePop,{passive:true});
 document.getElementById('fbody').addEventListener('click',ev=>{if(ev.target.id==='pdf1')pdfOne()});
 document.getElementById('ed').addEventListener('click',ev=>{if(ev.target.id==='gof')document.getElementById('ficha').scrollIntoView({behavior:'smooth'})});
