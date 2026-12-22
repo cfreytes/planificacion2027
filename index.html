@@ -217,7 +217,7 @@ button.cd:hover{outline:2px solid #122B49;outline-offset:-2px}
 <section id="gantt" aria-labelledby="gt-h">
   <div class="ghead"><div>
     <h2 id="gt-h">Cronograma 2027</h2>
-    <p class="note">Se lee de la hoja Gantt del Sheet. Tocá un hito habilitador para ver qué se pide, o el nombre de una acción para ver su ficha.</p>
+    <p class="note">Se lee de la hoja Gantt del Sheet. Pasá el mouse o tocá un hito habilitador para ver qué se pide, o el nombre de una acción para ver su ficha.</p>
   </div><button id="pdfgantt">Exportar cronograma a PDF</button></div>
   <div class="gleg" id="gleg"></div>
   <div class="gscroll"><table class="gt" id="gt"></table></div>
@@ -474,14 +474,15 @@ const AR=[
  {k:'E',n:'Estudios',c:'#B9DDB2',req:'eer',fe:'eef'},
  {k:'A',n:'Admin y Compras',c:'#FBE19A',req:'acr',fe:'acf'},
  {k:'L',n:'Legales',c:'#F5B7A8',req:'lgr',fe:'lgf'},
- {k:'C',n:'Comunicación',c:'#D2C2EE',req:'crr',fe:'crf'}];
+ {k:'C',n:'Comunicación',c:'#D2C2EE',req:'crr',fe:'crf'},
+ {k:'I',n:'Programas internacionales',c:'#A9D8E8',req:'vin',fe:null}];
 const CS={P:{n:'Preparación / articulación',b:'#E3EAF2',f:'#122B49'},MVP:{n:'Piloto ágil',b:'#B7CCE6',f:'#122B49'},E:{n:'Ejecución / escala',b:'#D3DFEC',f:'#122B49'},OK:{n:'Entregable / meta cerrada',b:'#122B49',f:'#fff'}};
 function mesDe(t){const s=String(t??'').trim();if(!s)return null;
  let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){const n=+m[2];return n>=1&&n<=12?n-1:null}
  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return +m[2]-1;
  const v=num(s);if(v!=null&&v>30000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCMonth()}
  return null}
-const hAreas=c=>{const m=String(c).toUpperCase().replace(/\s/g,'').match(/^H-?([EALC](?:\/?[EALC])*)$/);return m?[...new Set(m[1].replace(/\//g,'').split(''))].map(k=>AR.find(a=>a.k===k)):null};
+const hAreas=c=>{const m=String(c).toUpperCase().replace(/\s/g,'').match(/^H-?([EALCI](?:\/?[EALCI])*)$/);return m?[...new Set(m[1].replace(/\//g,'').split(''))].map(k=>AR.find(a=>a.k===k)):null};
 function cellBg(as){if(as.length===1)return as[0].c;const n=as.length;return'linear-gradient(90deg,'+as.map((a,i)=>`${a.c} ${i/n*100}%,${a.c} ${(i+1)/n*100}%`).join(',')+')'}
 function gRows(){
  if(!GA)return[];
@@ -507,11 +508,11 @@ function ganttHTML(forPrint){
  return h+'</tbody>'}
 function legHTML(){
  return `<b>Códigos</b>`+Object.entries(CS).map(([k,s])=>`<span><i class="sw" style="background:${s.b};color:${s.f}">${k}</i>${s.n}</span>`).join('')+
- `<b style="margin-left:8px">Hitos habilitadores</b>`+AR.map(a=>`<span><i class="sw" style="background:${a.c}">H-${a.k}</i>${a.n}</span>`).join('')}
+ `<b style="margin-left:8px">Hitos habilitadores y vínculos</b>`+AR.map(a=>`<span><i class="sw" style="background:${a.c}">H-${a.k}</i>${a.n}</span>`).join('')}
 function mismatches(){
  const out=[];
  for(const r of gRows()){const f=FI[r.id];if(!f)continue;
-  for(const a of AR){const mi=mesDe(f[a.fe]);if(mi==null)continue;const as=hAreas(r.m[mi]||'');if(!as||!as.includes(a))out.push(`${r.id} (H-${a.k} en ${MES[mi]})`)}}
+  for(const a of AR){if(!a.fe)continue;const mi=mesDe(f[a.fe]);if(mi==null)continue;const as=hAreas(r.m[mi]||'');if(!as||!as.includes(a))out.push(`${r.id} (H-${a.k} en ${MES[mi]})`)}}
  return out}
 function gantt(){
  const t=document.getElementById('gt'),n=document.getElementById('gnote');
@@ -530,13 +531,13 @@ const corto=t=>{t=String(t||'').replace(/\s+/g,' ').trim();const p=t.split(/(?<=
 function showPop(btn){
  const r=gRows().find(x=>x.id===btn.dataset.id);if(!r)return;const m=+btn.dataset.m,as=hAreas(r.m[m])||[],f=FI[r.id]||{};
  pop.innerHTML=`<button class="x" aria-label="Cerrar">×</button><p class="ht">${esc(r.id)} · ${MES[m]}</p>`+
-  as.map(a=>{const fe=String(f[a.fe]||'').trim(),rq=corto(f[a.req]);return`<div class="hl"><i class="cd" style="background:${a.c}">H-${a.k}</i><b>${esc(a.n)}${fe?' · '+esc(fe.replace(/\/20(\d\d)$/,'')):''}</b>${rq?`<span>${esc(rq)}</span>`:''}</div>`}).join('')+
+  as.map(a=>{const fe=a.fe?String(f[a.fe]||'').trim():'',rq=a.k==='I'?String(f.vin||'').trim():corto(f[a.req]);return`<div class="hl"><i class="cd" style="background:${a.c}">H-${a.k}</i><b>${esc(a.n)}${fe?' · '+esc(fe.replace(/\/20(\d\d)$/,'')):''}</b>${rq?`<span>${esc(rq)}</span>`:''}</div>`}).join('')+
   (lleva(r.id)?'<button class="pri vf" id="popf">Ver ficha</button>':'');
  pop.hidden=false;
  const b=btn.getBoundingClientRect(),pw=300;
  let left=Math.min(Math.max(8,b.left+b.width/2-pw/2),innerWidth-pw-8),top=b.bottom+6;
  const ph=pop.offsetHeight;if(top+ph>innerHeight-8)top=Math.max(8,b.top-ph-6);
- pop.style.left=left+'px';pop.style.top=top+'px';pop.dataset.id=r.id;
+ pop.style.left=left+'px';pop.style.top=top+'px';pop.dataset.id=r.id;pop.dataset.k=r.id+'|'+m;
 }
 function pdfGantt(){
  if(!GA){warn('Primero cargá el cronograma desde Drive.');return}
@@ -625,6 +626,11 @@ document.getElementById('gogantt').addEventListener('click',()=>document.getElem
 document.getElementById('gt').addEventListener('click',ev=>{
  const hb=ev.target.closest('.hbt');if(hb){ev.stopPropagation();showPop(hb);return}
  const n=ev.target.closest('td.pr');if(n){sel=n.dataset.id;all();const f=document.getElementById('ficha');(f.hidden?document.getElementById('ed'):f).scrollIntoView({behavior:'smooth'})}});
+let popT=null;const hov=matchMedia('(hover:hover)').matches;
+if(hov){const gt=document.getElementById('gt');
+ gt.addEventListener('mouseover',ev=>{const b=ev.target.closest('.hbt');if(!b)return;clearTimeout(popT);if(pop.hidden||pop.dataset.k!==b.dataset.id+'|'+b.dataset.m)showPop(b)});
+ gt.addEventListener('mouseout',ev=>{const b=ev.target.closest('.hbt');if(!b||b.contains(ev.relatedTarget))return;clearTimeout(popT);popT=setTimeout(hidePop,250)});
+ pop.addEventListener('mouseenter',()=>clearTimeout(popT));pop.addEventListener('mouseleave',()=>{popT=setTimeout(hidePop,250)});}
 pop.addEventListener('click',ev=>{if(ev.target.closest('.x'))hidePop();else if(ev.target.id==='popf'){sel=pop.dataset.id;hidePop();all();document.getElementById('ficha').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',ev=>{if(!pop.hidden&&!pop.contains(ev.target)&&!ev.target.closest('.hbt'))hidePop()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hidePop()});
