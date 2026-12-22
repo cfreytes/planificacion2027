@@ -403,6 +403,7 @@ function detail(){
  <p class="note">Puntajes de 1 a 5. En los criterios inversos, 5 significa que la acción depende mucho de ese factor, así que resta viabilidad.</p>
  ${lleva(a.id)?'<button class="pri" id="gof" style="margin-top:12px;width:100%">Ver ficha del programa</button>':'<p class="note" style="margin-top:12px">Esta acción no lleva ficha de programa.</p>'}`;
 }
+const esMVP=id=>!!(GA&&GA.some(g=>g.id===id&&g.m.some(c=>/^MVP$/i.test(String(c).trim()))));
 function fichaHTML(a,btn){
  const f=fic(a.id),v=k=>{const t=String(f[k]??'').trim();return t?esc(t):'<span class="em">Sin completar</span>'};
  const keys=FF.filter(x=>x[0]!=='est').map(x=>x[0]),done=keys.filter(k=>String(f[k]??'').trim()).length,e=estado(a.id);
@@ -417,7 +418,7 @@ function fichaHTML(a,btn){
  <div class="blk w"><h3><b>02</b>Propósito y propuesta de valor</h3><div class="cols c2"><div>${cl('Problema o fricción que resuelve','prob')}</div><div>${cl('Usuario directo y qué gana','usu')}</div></div></div>
  <div class="blk w"><h3><b>03</b>Triple hélice y alianzas multiplicadoras</h3><div class="scroll"><table class="tri"><thead><tr><th>Actor</th><th>Institución / empresa tractora aliada</th><th>Rol concreto</th></tr></thead><tbody>
  <tr><td>Sector privado / Cluster</td><td>${v('pi')}</td><td>${v('pr')}</td></tr><tr><td>Academia / Centros tecnológicos</td><td>${v('ai')}</td><td>${v('ar')}</td></tr><tr><td>Sector público (Muni / Prov / Nac)</td><td>${v('gi')}</td><td>${v('gr')}</td></tr></tbody></table></div></div>
- <div class="blk w"><h3><b>04</b>Diseño ágil: MVP · Q1 2027</h3><div class="cols c3"><div>${cl('Entregable (piloto 45 días)','mvp')}</div><div>${cl('Métrica de validación','met')}</div><div>${cl('Fecha límite MVP','mfe')}</div></div></div>
+ <div class="blk w"><h3><b>04</b>${esMVP(a.id)?'Diseño ágil: MVP · Q1 2027':'Primera etapa'}</h3><div class="cols c3"><div>${cl(esMVP(a.id)?'Entregable (piloto 45 días)':'Entregable','mvp')}</div><div>${cl('Métrica de validación','met')}</div><div>${cl(esMVP(a.id)?'Fecha límite MVP':'Fecha límite','mfe')}</div></div></div>
  <div class="blk w"><h3><b>05</b>Dependencias críticas y recursos</h3><div class="scroll"><table class="tri"><thead><tr><th>Área</th><th>Requerimiento clave</th><th>Fecha límite de pedido</th></tr></thead><tbody>
  <tr><td>Estudios estratégicos</td><td>${v('eer')}</td><td>${v('eef')}</td></tr><tr><td>Administración y Compras</td><td>${v('acr')}</td><td>${v('acf')}</td></tr><tr><td>Legales</td><td>${v('lgr')}</td><td>${v('lgf')}</td></tr><tr><td>Comunicación y RRII</td><td>${v('crr')}</td><td>${v('crf')}</td></tr></tbody></table></div></div>
  </div>`;
