@@ -296,7 +296,7 @@ const Q=[
 ];
 let EJ={},CR=[],ACTS=[],FI={},GA=null,sel=null,off=[];
 const FF=[
- ['lider','Líder Área Core'],
+ ['lider','Líder Área Core'],['vin','Vínculo con otros programas'],
  ['prob','Problema o fricción que resuelve'],['usu','Usuario directo y qué gana'],
  ['pi','Privado / Cluster · Institución aliada'],['pr','Privado / Cluster · Rol'],['ai','Academia / Centros tecnológicos · Institución aliada'],['ar','Academia / Centros tecnológicos · Rol'],['gi','Sector público · Institución aliada'],['gr','Sector público · Rol'],
  ['mvp','MVP · Entregable (piloto 45 días)'],['met','MVP · Métrica de validación'],['mfe','MVP · Fecha límite'],
@@ -406,7 +406,7 @@ function detail(){
 const esMVP=id=>!!(GA&&GA.some(g=>g.id===id&&g.m.some(c=>/^MVP$/i.test(String(c).trim()))));
 function fichaHTML(a,btn){
  const f=fic(a.id),v=k=>{const t=String(f[k]??'').trim();return t?esc(t):'<span class="em">Sin completar</span>'};
- const keys=FF.filter(x=>x[0]!=='est').map(x=>x[0]),done=keys.filter(k=>String(f[k]??'').trim()).length,e=estado(a.id);
+ const keys=FF.filter(x=>x[0]!=='est'&&x[0]!=='vin').map(x=>x[0]),done=keys.filter(k=>String(f[k]??'').trim()).length,e=estado(a.id);
  const cl=(l,k)=>`<div class="lab">${l}</div><div class="txt">${v(k)}</div>`;
  const q=quad(a);
  return `<div class="fh"><div><span class="k">Ficha de programa / iniciativa 2027 · ${esc(a.id)}</span><h2>${esc(a.n)}</h2>
@@ -414,11 +414,11 @@ function fichaHTML(a,btn){
  <div class="fa"><span class="st"><i style="background:${stc(e)}"></i>${esc(e)} · ${done} de ${keys.length} campos</span>${btn?'<button class="noprint" id="pdf1">PDF de esta ficha</button>':''}</div></div>
  <div class="prog"><i style="width:${Math.round(done/keys.length*100)}%"></i></div>
  <div class="fgrid">
- <div class="blk w b1"><h3><b>01</b>Identificación y gobernanza</h3><div class="kv"><span>Eje estratégico</span><strong>${esc((EJ[a.e]||{n:a.e}).n)}</strong></div><div class="kv"><span>Líder Área Core</span><strong>${v('lider')}</strong></div></div>
+ <div class="blk w b1"><h3><b>01</b>Identificación y gobernanza</h3><div class="kv"><span>Eje estratégico</span><strong>${esc((EJ[a.e]||{n:a.e}).n)}</strong></div><div class="kv"><span>Líder Área Core</span><strong>${v('lider')}</strong></div>${String(f.vin??'').trim()?`<div class="kv"><span>Vínculo con otros programas</span><strong>${esc(String(f.vin).trim())}</strong></div>`:''}</div>
  <div class="blk w"><h3><b>02</b>Propósito y propuesta de valor</h3><div class="cols c2"><div>${cl('Problema o fricción que resuelve','prob')}</div><div>${cl('Usuario directo y qué gana','usu')}</div></div></div>
  <div class="blk w"><h3><b>03</b>Triple hélice y alianzas multiplicadoras</h3><div class="scroll"><table class="tri"><thead><tr><th>Actor</th><th>Institución / empresa tractora aliada</th><th>Rol concreto</th></tr></thead><tbody>
  <tr><td>Sector privado / Cluster</td><td>${v('pi')}</td><td>${v('pr')}</td></tr><tr><td>Academia / Centros tecnológicos</td><td>${v('ai')}</td><td>${v('ar')}</td></tr><tr><td>Sector público (Muni / Prov / Nac)</td><td>${v('gi')}</td><td>${v('gr')}</td></tr></tbody></table></div></div>
- <div class="blk w"><h3><b>04</b>${esMVP(a.id)?'Diseño ágil: MVP · Q1 2027':'Primera etapa'}</h3><div class="cols c3"><div>${cl(esMVP(a.id)?'Entregable (piloto 45 días)':'Entregable','mvp')}</div><div>${cl('Métrica de validación','met')}</div><div>${cl(esMVP(a.id)?'Fecha límite MVP':'Fecha límite','mfe')}</div></div></div>
+ <div class="blk w"><h3><b>04</b>${esMVP(a.id)?'Diseño ágil: MVP · Q1 2027':'Entregable'}</h3><div class="cols c3"><div>${cl(esMVP(a.id)?'Entregable (piloto 45 días)':'Qué se entrega','mvp')}</div><div>${cl(esMVP(a.id)?'Métrica de validación':'Cómo se mide','met')}</div><div>${cl(esMVP(a.id)?'Fecha límite MVP':'Fecha límite','mfe')}</div></div></div>
  <div class="blk w"><h3><b>05</b>Dependencias críticas y recursos</h3><div class="scroll"><table class="tri"><thead><tr><th>Área</th><th>Requerimiento clave</th><th>Fecha límite de pedido</th></tr></thead><tbody>
  <tr><td>Estudios estratégicos</td><td>${v('eer')}</td><td>${v('eef')}</td></tr><tr><td>Administración y Compras</td><td>${v('acr')}</td><td>${v('acf')}</td></tr><tr><td>Legales</td><td>${v('lgr')}</td><td>${v('lgf')}</td></tr><tr><td>Comunicación y RRII</td><td>${v('crr')}</td><td>${v('crf')}</td></tr></tbody></table></div></div>
  </div>`;
